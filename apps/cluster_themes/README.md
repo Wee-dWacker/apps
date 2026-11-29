@@ -75,6 +75,18 @@ A wide glass rev arc over a floor of raised hex tiles lit cyan, after a concept 
 
 All the type is Saira Italic. The layout is made by `tools/gen_hexa.py`; the floor and panels are one shader (hfloor), the arc another (hdash), each well under the size that reset the cluster.
 
+### Giallo
+
+A hooded rev counter between two round pods, its face lit through like the classic yellow dials (Nov 29 2026).
+
+- **Rev counter:** a coloured band (the "Tach colour" setting: Yellow, Red, Silver or Gunmetal) under a deep hood that catches its glow; black numbers, the redline's in red; thin white ticks every 100 rpm, a silver bar at each thousand, a red band past 7. The needle crosses the band over the numbers. The red band brightens as the shift point nears; at the shift light every tick turns red and the hood glows orange-red.
+- **Middle:** RPM x1000, the drive mode, the speed in gold, its unit; the gear (A / M beside it) on a lit band; the clock and the outside temperature in the panel at the foot (the car doesn't report its odometer to apps).
+- **Right pod** ("Right panel", Gauges by default): boost (with the pull's peak), oil temperature, coolant and oil pressure with slim bars, or the tyres: pressures and temperatures round the car, each wheel green, or red under 30 psi. The fuel and range at its foot.
+- **Left pod:** now playing (the song, the artist, its progress), or Waze's map with "Show Waze map inside the theme" on. Album art isn't shown yet: a music tile stands in for it.
+- **Background** ("Background", Carbon by default): carbon under a spotlight, the spotlight alone, or plain.
+
+The type is Michroma and Barlow. The layout is made by `tools/gen_giallo.py`; the backdrop, the face and the needle are three shaders (gibase, giface, gineedle).
+
 ## Starting with the car
 
 Since 0.22.0 the app starts by itself when the head unit powers up (autostart), without its page, and draws the cluster from then on; opening it from the apps menu shows the page over that same drawing. If the head unit starts a second copy when the page is opened, the older one stops drawing (data/running.json) so the cluster is drawn once.
@@ -106,7 +118,7 @@ Since 0.22.0 the app starts by itself when the head unit powers up (autostart), 
 - **Redline:** where the red marks start on the rev scales (they always cover at least the last 500 rpm, and the yellow marks sit in the 700 rpm before them).
 - **Shift point before redline:** how far below the redline the shift lights peak (300 rpm by default).
 - **Cold-engine rev guard:** until the oil reaches 80°C, the shift point starts at 4500 rpm and climbs as the oil warms up.
-- **Show boost** (on by default, every theme): off hides the boost gauge, for cars without a turbo or drivers who don't want it: the intake temperature shows in its place (Apex, Veloce, Circuit, Aero, Vetro), or the oil pressure on Hexa, which shows intake already.
+- **Show boost** (on by default, every theme): off hides the boost gauge, for cars without a turbo or drivers who don't want it: the intake temperature shows in its place (Apex, Veloce, Circuit, Aero, Vetro), or the oil pressure on Hexa, which shows intake already (Giallo: intake in the boost row).
 - **Leave room for the driver camera** (off by default): for newer cars with a driver attention camera in the top middle of the cluster, where other cars show the model badge. The shift lights and rev bars (GT3, Track, Dyno, Rally) become two mirrored wings either side of the camera that fill from the outer ends in towards it and meet at the shift point, Track's rpm numbers are left out, M's logo is hidden, and Ribbon's ribbon dips under the camera instead. The camera's spot is taken from where the badge sits on a car without one. On Apex, Circuit and Vetro, "Tach size with driver camera" sets how small the rev counter gets: Large (as before), Medium or Small, for cars where the camera hides more of the top of the dial from the driver's seat. Not yet tested on a car with a camera; please report how it lines up on yours.
 - **Leave BMW's bottom strip clear** (off by default): for cars where BMW draws black boxes over the theme even with its gear letter uncovered (M cars, the G22 4 Series). The theme ends just above BMW's bottom strip and BMW's own clock, range and outside temperature show there instead of the theme's. Nothing is squeezed.
 - **Holiday editions:** a string of glowing holiday lights along the top of every theme, and Ribbon's own holiday edition. Auto (the default) puts them on by the date: Thanksgiving in its week (Monday to Sunday), Christmas from December 1 to 26, New Year from December 27 to January 2, and the Fourth of July from July 1 to 5, then takes them off again. Or pick one holiday to keep it on, or Off. The date follows the Time zone (clock) setting.

@@ -3273,4 +3273,296 @@ void main() {
 }
 `;
 
-module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH, cdash: CDASH, ldash: LDASH, gdash: GDASH, adash: ADASH, gtext: GTEXT, rdash: RDASH, rneedle: RNEEDLE, hfloor: HFLOOR, hdash: HDASH };
+const GIBASE = `// The Giallo theme's backdrop in one cluster-render "effect" layer (GLSL ES 1.00), layout made by tools/gen_giallo.py: the
+// background (plain, a spotlight, or a spotlight on carbon: u_bg), a housing plate, the two side pods (a lit rim, a dark
+// glossy face, the tach's warm light on them), their panels (header bands and gold lines; the right one's gauge bars or
+// tyre wheels and the fuel; the left one's progress line and art tile, or Waze's map through it: u_hole), and the tach's
+// hood (a flat rim, its glossy wall lit by the face's colour, orange-red while the shift light flashes). The face, its
+// numbers and the needle are layers over it.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec4 u_geo;     // the tach: centre x, y, face radius, how far the hood's circle sits above the centre
+uniform vec4 u_pod;     // the pods: their centres' x from the tach's, y, outer radius, rim width
+uniform float u_bg;     // 0 plain, 1 spotlight, 2 spotlight on carbon
+uniform vec3 u_face;    // the face's colour (its light on the hood and the pods)
+uniform vec2 u_shift;   // the shift light: count 0..1, flash 0 / 1
+uniform vec4 u_panel;   // right: 0 tyres, 1 gauges; 0; the right header's middle x, the left's
+uniform vec4 u_rows;    // the gauge bars: left x, right x, the first bar's y, the step between them
+uniform vec4 u_barV;    // the four bars' values 0..1
+uniform vec4 u_barR;    // where each turns red 0..1 (1: never)
+uniform vec4 u_fuel;    // the fuel's segments: left x, right x, middle y, level 0..1
+uniform vec2 u_fuelL;   // the line over it: left x, right x
+uniform vec4 u_car;     // the tyres' car: centre x, y, the wheels' x and y offset
+uniform vec4 u_tyre;    // FL, FR, RL, RR: 0 no reading, 1 fine, 2 low
+uniform vec4 u_prog;    // the song's progress: left x, right x, y, done 0..1 (< 0: none)
+uniform vec4 u_tile;    // the art tile: left x, top y, size
+uniform vec4 u_hole;    // Waze's map in the left pod while it shows (w 0: none)
+
+const vec3 GOLD = vec3(1.0, 0.737, 0.086);
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+vec3 put(vec3 c, vec3 k, float a) { return mix(c, k, clamp(a, 0.0, 1.0)); }
+float rbox(vec2 p, vec2 c, vec2 h, float r) { vec2 q = abs(p - c) - h + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+
+void main() {
+    vec2 p = v_uv * u_size;
+    vec2 C = u_geo.xy;
+    float RF = u_geo.z, RR = RF + 26.0 + u_geo.w;
+    vec2 C2 = C - vec2(0.0, u_geo.w);
+    float d = length(p - C), d2 = length(p - C2);
+    float up = clamp((C.y - p.y) / max(d, 1.0), -1.0, 1.0), upc = max(up, 0.0);
+    float clear = step(RR + 4.0, d2);                 // clear of the tach's rim
+    // --- the background
+    vec3 c = vec3(0.055, 0.055, 0.063) * (0.75 + 0.35 * clamp(1.0 - p.y / 720.0, 0.0, 1.0));
+    if (u_bg > 0.5) {
+        float s = exp(-pow((p.x - C.x) / 900.0, 2.0) - pow((p.y - C.y) / 420.0, 2.0));
+        c = c * (0.45 + 0.95 * s) + vec3(0.04, 0.04, 0.047) * s;
+    }
+    if (u_bg > 1.5) {
+        vec2 q = p / 6.0, ce = floor(q), fq = fract(q);
+        float l = mod(ce.x + ce.y, 4.0) < 2.0 ? 0.62 + 0.38 * sin(3.14159 * fq.y) : 0.32 + 0.22 * sin(3.14159 * fq.x);
+        c *= 0.78 + 0.32 * l;
+    }
+    // --- the housing plate behind the dials
+    float PDX = u_pod.x, PY = u_pod.y, PR = u_pod.z, PF = PR - u_pod.w;
+    float ht = PY - 0.62 * PR, hb = PY + 0.86 * PR, ax = abs(p.x - C.x);
+    float inpl = step(ht, p.y) * step(p.y, hb) * step(ax, PDX);
+    c = mix(c, vec3(0.078, 0.078, 0.086) * (0.85 + 0.25 * clamp(1.0 - (p.y - ht) / (hb - ht), 0.0, 1.0)), inpl);
+    c = put(c, vec3(0.275, 0.275, 0.29), cov(abs(p.y - ht) - 0.8) * step(ax, PDX) * 0.5);
+    c *= 1.0 - 0.45 * inpl * pow(clamp((ax - 0.55 * PDX) / (0.45 * PDX), 0.0, 1.0), 1.5);
+    float warm = exp(-max(d - RF - 60.0, 0.0) / 45.0) * step(d, RF + 200.0);
+    bool mapOn = u_hole.z > 0.0;
+    float ma = 0.0, vis = 1.0;
+    // --- the pods
+    for (int i = 0; i < 2; i++) {
+        bool right = i == 1;
+        vec2 q = p - vec2(C.x + (right ? PDX : -PDX), PY);
+        float rp = length(q);
+        if (rp > PR + 30.0) continue;
+        float upp = clamp(-q.y / max(rp, 1.0), -1.0, 1.0);
+        c *= 1.0 - 0.6 * clamp(1.0 - (rp - PR) / 24.0, 0.0, 1.0) * step(PR, rp);
+        c = put(c, vec3(0.016), cov(abs(rp - PR - 2.5) - 1.2) * inpl * 0.8);
+        c = put(c, vec3(0.35, 0.35, 0.376), cov(abs(rp - PR - 5.0) - 0.6) * inpl * (0.3 + 0.4 * max(upp, 0.0)));
+        if (rp > PR) continue;
+        if (rp > PF) {        // the rim: lit from above, warmed by the tach near it, a light outer edge, a dark inner one
+            vec3 rc = vec3(0.133, 0.133, 0.141) * (0.7 + 0.45 * clamp(upp + 0.1, 0.0, 1.0)) * (0.8 + 0.3 * sin((rp - PF) / u_pod.w * 3.14159));
+            c = mix(rc, u_face * 0.59, 0.5 * warm);
+            c = put(c, vec3(0.51, 0.51, 0.533), cov(abs(rp - PR + 1.2) - 1.0) * (0.25 + 0.6 * pow(clamp(upp + 0.1, 0.0, 1.0), 1.5)));
+            c = put(c, vec3(0.024), cov(abs(rp - PF) - 0.9) * 0.8);
+            continue;
+        }
+        // the face: dark, the rim's shadow inward, a soft glass sheen, the tach's light on its edge
+        vec3 f = vec3(0.051, 0.051, 0.055) + vec3(0.035, 0.035, 0.039) * clamp(1.0 - rp / PF, 0.0, 1.0);
+        float rs = 0.75 * exp(-max(PF - rp, 0.0) / (14.0 + 10.0 * max(upp, 0.0)));
+        f *= 1.0 - rs;
+        float dg = (q.x + q.y) / PR;
+        f += (1.0 - f) * (exp(-pow((dg + 0.6) / 0.3, 2.0)) * 0.06 + exp(-abs(rp - PF + 2.5) / 1.8) * pow(max(upp, 0.0), 2.0) * 0.3);
+        f += u_face * 0.47 * 0.35 * exp(-max(d - RF - 60.0, 0.0) / 60.0) * step(d, RF + 220.0) * exp(-max(PF - rp, 0.0) / 30.0);
+        if (!right && mapOn) {    // Waze's map shows through, darkened by the rim's shadow
+            ma = clamp((d2 - RR - 2.0) / 3.0, 0.0, 1.0);
+            vis = (1.0 - rs) * (0.88 + 0.12 * clamp(1.0 - rp / PF, 0.0, 1.0));
+            c = f;
+            continue;
+        }
+        // the panel: a header band, its gold line out to the rims; the foot's gold line (left)
+        float hx = right ? u_panel.z : u_panel.w, hy0 = PY - 196.0, hy1 = PY - 160.0;
+        float t = (p.y - hy0) / 36.0;
+        if (t > 0.0 && t < 1.0 && abs(p.x - hx) < 122.0 + 18.0 * t) f = vec3(0.094, 0.094, 0.106);
+        f = put(f, vec3(0.353, 0.353, 0.376), cov(abs(p.y - hy0) - 0.5) * step(abs(p.x - hx), 122.0));
+        float inF = clear * step(rp, PF - 4.0);
+        f = put(f, GOLD, cov(abs(p.y - hy1) - 1.0) * inF);
+        if (right) {
+            // the fuel: a line over it, ten slanted segments, gold (amber under 25 %, red under 12 %)
+            f = put(f, vec3(0.314, 0.314, 0.337), cov(abs(p.y - u_fuel.z + 22.0) - 0.5) * step(u_fuelL.x, p.x) * step(p.x, u_fuelL.y));
+            float sw = (u_fuel.y - u_fuel.x) / 10.0, xs = p.x - u_fuel.x + (p.y - u_fuel.z) * 0.21;
+            float k = floor(xs / sw), wi = fract(xs / sw) * sw;
+            if (k >= 0.0 && k < 10.0 && abs(p.y - u_fuel.z) < 7.0 && wi > 1.5 && wi < sw - 1.5) {
+                vec3 fc = u_fuel.w >= 0.25 ? GOLD : u_fuel.w >= 0.12 ? vec3(1.0, 0.55, 0.08) : vec3(0.9, 0.12, 0.1);
+                f = (k + 0.5) / 10.0 <= u_fuel.w ? fc : vec3(0.149, 0.149, 0.165);
+            }
+            if (u_panel.x > 0.5) {
+                // the gauges: four slim bars, a graphite track with ticks under it, gold to the value, red at its end
+                float bw = u_rows.y - u_rows.x;
+                for (int k2 = 0; k2 < 4; k2++) {
+                    float by = u_rows.z + float(k2) * u_rows.w;
+                    if (abs(p.y - by) > 16.0 || p.x < u_rows.x - 10.0 || p.x > u_rows.y + 10.0) continue;
+                    float v = k2 == 0 ? u_barV.x : k2 == 1 ? u_barV.y : k2 == 2 ? u_barV.z : u_barV.w;
+                    float rz = k2 == 0 ? u_barR.x : k2 == 1 ? u_barR.y : k2 == 2 ? u_barR.z : u_barR.w;
+                    float bd = rbox(p, vec2((u_rows.x + u_rows.y) * 0.5, by), vec2(bw * 0.5, 5.0), 2.0);
+                    float tt = (p.x - u_rows.x) / bw;
+                    vec3 bc = tt >= rz ? vec3(0.43, 0.07, 0.063) : vec3(0.118, 0.118, 0.129);
+                    if (tt <= v) bc = tt > v - 3.0 / bw ? vec3(1.0, 0.886, 0.47) : GOLD;
+                    f = put(f, bc, cov(bd));
+                    f += vec3(1.0, 0.78, 0.24) * exp(-length(p - vec2(u_rows.x + bw * v, by)) / 6.0) * 0.6 * step(0.005, v);
+                    float tk = abs(fract(tt * 10.0 + 0.5) - 0.5) * bw / 10.0;
+                    float big = step(abs(fract(tt * 2.0 + 0.5) - 0.5) * bw / 2.0, 1.0);
+                    f = put(f, vec3(0.59, 0.59, 0.61), cov(tk - 0.6) * step(by + 8.0, p.y) * step(p.y, by + 11.0 + 3.0 * big) * step(-0.01, tt) * step(tt, 1.01));
+                }
+            } else {
+                // the tyres: each wheel a rounded outline beside the car, glowing green (fine) or red (low)
+                for (int k2 = 0; k2 < 4; k2++) {
+                    float sx = (k2 == 0 || k2 == 2) ? -1.0 : 1.0, sy = k2 < 2 ? -1.0 : 1.0;
+                    float st = k2 == 0 ? u_tyre.x : k2 == 1 ? u_tyre.y : k2 == 2 ? u_tyre.z : u_tyre.w;
+                    float wd = rbox(p, u_car.xy + vec2(sx * u_car.z, sy * u_car.w), vec2(7.0, 19.0), 6.0);
+                    vec3 wc = st > 1.5 ? vec3(0.95, 0.16, 0.12) : st > 0.5 ? vec3(0.16, 0.86, 0.35) : vec3(0.4, 0.4, 0.43);
+                    f += wc * exp(-abs(wd) / 5.0) * 0.5;
+                    f = put(f, min(wc * 1.25, vec3(1.0)), cov(abs(wd) - 1.0));
+                }
+            }
+        } else {
+            f = put(f, GOLD, cov(abs(p.y - PY - 196.0) - 1.0) * inF);
+            // the art tile: graphite, lighter at its top, a fine grey edge
+            float td = rbox(p, u_tile.xy + u_tile.z * 0.5, vec2(u_tile.z * 0.5), 10.0);
+            f = put(f, vec3(0.102, 0.102, 0.114) + vec3(0.063) * clamp(1.0 - (p.y - u_tile.y) / u_tile.z, 0.0, 1.0), cov(td));
+            f = put(f, vec3(0.275, 0.275, 0.3), cov(abs(td) - 0.6));
+            // the progress: a slim track, gold to the song's place, a small bright head
+            if (u_prog.w >= 0.0) {
+                float px = u_prog.x + (u_prog.y - u_prog.x) * u_prog.w;
+                float pd = rbox(p, vec2((u_prog.x + u_prog.y) * 0.5, u_prog.z), vec2((u_prog.y - u_prog.x) * 0.5, 2.5), 2.0);
+                f = put(f, p.x <= px ? GOLD : vec3(0.157, 0.157, 0.173), cov(pd));
+                float hd = length(p - vec2(px, u_prog.z));
+                f += vec3(1.0, 0.78, 0.24) * exp(-hd / 6.0) * 0.6;
+                f = put(f, vec3(1.0, 0.886, 0.47), cov(hd - 4.5));
+            }
+        }
+        c = f;
+    }
+    // --- the tach's hood: its shadow round it, a flat rim, the wall inside lit by the face (orange-red while flashing)
+    c *= 1.0 - 0.7 * clamp(1.0 - (d2 - RR) / 26.0, 0.0, 1.0) * step(RR, d2);
+    if (d2 <= RR && d > RF) {
+        if (d2 > RR - 18.0) {
+            c = vec3(0.133, 0.133, 0.141) * (0.85 + 0.35 * clamp(up + 0.2, 0.0, 1.0));
+            c += (fract(sin(dot(floor(p * 2.0), vec2(12.9898, 78.233))) * 43758.5) - 0.5) * 0.017;
+            c = put(c, vec3(0.51, 0.51, 0.533), cov(abs(d2 - RR + 1.2) - 1.0) * (0.25 + 0.75 * pow(clamp(up + 0.1, 0.0, 1.0), 1.5)));
+            c = put(c, vec3(0.035), cov(abs(d2 - RR + 18.0) - 0.9) * 0.7);
+        } else {
+            float dout = d - RF;
+            float wt = clamp(dout / max((RR - 18.0) - d2 + dout, 1.0), 0.0, 1.0);
+            vec3 wb = vec3(0.118, 0.11, 0.102) * (0.6 + 0.3 * wt + 0.2 * upc);
+            float gl = exp(-pow((dout - (34.0 + 18.0 * upc)) / (16.0 + 14.0 * upc), 2.0)) * (0.25 + 0.75 * pow(upc, 1.1)) * 0.58;
+            vec3 am = mix(u_face * 0.55, vec3(0.75, 0.24, 0.07), u_shift.y);
+            c = wb * (1.0 - gl) + am * gl;
+            c *= 1.0 - 0.8 * exp(-max(dout, 0.0) / 13.0);
+            c *= 1.0 - 0.82 * exp(-max(RR - 18.0 - d2, 0.0) / 24.0);
+            c += (vec3(0.9) - c) * exp(-pow((dout - 24.0 - 10.0 * upc) / 3.5, 2.0)) * exp(-pow((abs(degrees(atan(p.x - C.x, C.y - p.y))) - 38.0) / 22.0, 2.0)) * 0.22;
+        }
+    }
+    float al = 1.0 - ma * vis;
+    gl_FragColor = vec4(clamp(c, 0.0, 1.0) * (1.0 - ma) / max(al, 0.001), al);
+}
+`;
+
+const GIFACE = `// The Giallo theme's rev counter face (GLSL ES 1.00), layout made by tools/gen_giallo.py: black, a graphite tick ring
+// (thin white ticks every 100 rpm, a silver bar each thousand, a red band past 7), a band in the face's colour (u_face:
+// yellow, red, silver or gunmetal) over the scale only, backlit, its high end striped toward the zone's colour; a black
+// centre, the gear's lit band, the clock's panel at the foot; the hood's shadow, a glass sheen. The shift light brightens
+// the red band, then lights the whole ring red. Transparent outside the face (the hood is the backdrop's).
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec4 u_tach;    // centre x, y (this layer), face radius, revs 0..1 of the scale
+uniform vec4 u_ang;     // 0 at this angle (deg clockwise from 12 o'clock), sweep deg, thousands, 0
+uniform vec3 u_face;    // the band's colour
+uniform vec3 u_zone;    // its stripes' colour near the top of the scale
+uniform vec2 u_shift;   // the shift light: count 0..1, flash 0 / 1
+
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+vec3 put(vec3 c, vec3 k, float a) { return mix(c, k, clamp(a, 0.0, 1.0)); }
+
+void main() {
+    vec2 p = v_uv * u_size, q = p - u_tach.xy;
+    float RF = u_tach.z, d = length(q);
+    if (d > RF + 1.0) { gl_FragColor = vec4(0.0); return; }
+    float RY0 = RF * 0.528, RY1 = RF * 0.86, RT0 = RF * 0.879;
+    float a12 = degrees(atan(q.x, -q.y));
+    float ang = mod(a12 - u_ang.x + 720.0, 360.0), f = ang / u_ang.y;
+    float up = clamp(-q.y / max(d, 1.0), -1.0, 1.0);
+    vec3 c = vec3(0.035, 0.035, 0.039);
+    if (d > RT0 + 1.0) c += vec3(0.094, 0.094, 0.106) * (0.4 + 0.6 * clamp((d - RT0) / (RF - RT0), 0.0, 1.0));
+    // the band: backlit (brightest mid band), fine grooves, striped toward the zone's colour from 6.7
+    vec3 yc = min(u_face * (0.88 + 0.16 * sin(clamp((d - RY0) / (RY1 - RY0), 0.0, 1.0) * 3.14159)), vec3(1.0)) * (0.985 + 0.015 * cos((d - RY0) * 1.2566));
+    float zk = clamp((f * u_ang.z - 6.7) / 0.9, 0.0, 1.0) * step(0.0, q.x) * (0.35 + 0.45 * (0.5 + 0.5 * cos((d - RY0) * 0.8976)));
+    yc = yc * (1.0 - zk) + u_zone * zk;
+    c = put(c, yc, cov(max(max(RY0 - d, d - RY1), (abs(a12) - 139.0) * 0.01745 * d)));
+    // the centre: lighter at its top, an inner shadow, a grey rim
+    if (d < RY0 - 1.0 && q.y < 0.42 * RF) c = (vec3(0.035, 0.035, 0.039) + vec3(0.063, 0.063, 0.07) * pow(clamp(-q.y / RY0, 0.0, 1.0), 1.4)) * (1.0 - 0.7 * exp(-max(RY0 - d, 0.0) / 9.0));
+    c *= 1.0 - exp(-max(RF - d, 0.0) / (9.0 + 40.0 * max(up, 0.0))) * (0.5 + 0.42 * max(up, 0.0)) * (d > RY1 ? 1.0 : 0.35);
+    c = put(c, vec3(0.235, 0.235, 0.25), cov(abs(d - RY0 + 3.0) - 2.5) * 0.5);
+    // the speed's unit lines
+    c = put(c, vec3(0.43, 0.43, 0.46), cov(abs(q.y - 0.2 * RF) - 0.5) * step(26.0, abs(q.x)) * step(abs(q.x), 92.0));
+    // the gear's band between the band's ends, the clock's panel under it
+    if (!(d >= RY0 - 1.0 && d <= RY1 + 1.0 && abs(a12) <= 140.0) && d < RF - 4.0 && abs(q.x) < 0.66 * RF) {
+        float bv = clamp(1.0 - (abs(q.y - 0.535 * RF) - 0.0286 * RF) / (0.0234 * RF), 0.0, 1.0);
+        c = put(c, vec3(0.408, 0.345, 0.33), bv * (exp(-pow(q.x / (0.36 * RF), 2.0)) * 0.85 + 0.15));
+        c *= 1.0 - 0.6 * cov(abs(q.y - 0.587 * RF) - 0.8) * step(abs(q.x), 0.6 * RF);
+    }
+    float pt = 0.665 * RF, cw = 0.42 * RF;
+    float pd = max(max(pt - q.y, abs(q.x) - cw - max(q.y - pt - 14.0, 0.0) * 0.55), d - RF + 6.0);
+    if (abs(q.x) > cw - 14.0 && q.y < pt + 14.0) pd = max(length(vec2(max(abs(q.x) - (cw - 14.0), 0.0), max(pt + 14.0 - q.y, 0.0))) - 14.0, d - RF + 6.0);
+    c = put(c, vec3(0.094, 0.094, 0.102) * (1.0 - 0.5 * clamp((q.y - pt) / (0.3 * RF), 0.0, 1.0)), cov(pd));
+    c = put(c, vec3(0.51, 0.51, 0.533), cov(abs(pd + 1.5) - 0.9) * clamp(1.0 - (q.y - pt) / (0.22 * RF), 0.0, 1.0) * 0.8 * step(d, RF - 7.0));
+    // the ticks; past 7 the red band (brighter as the shift light counts in); flashing, the whole ring red
+    float on = step(-0.002, f) * step(f, 1.002), per = u_ang.y / u_ang.z, fl = u_shift.y;
+    float noz = 1.0 - step(6.95 / u_ang.z, f);
+    float m1 = abs(mod(ang + per * 0.5, per) - per * 0.5) * 0.01745 * d;
+    float m10 = abs(mod(ang + per * 0.05, per * 0.1) - per * 0.05) * 0.01745 * d;
+    float span = step(RF - 21.0, d) * step(d, RF - 4.0) * on * noz;
+    c *= 1.0 - 0.6 * cov(m10 - 2.3) * span;
+    c = put(c, mix(vec3(0.92, 0.92, 0.933), vec3(1.0, 0.2, 0.16), fl), cov(m10 - 1.3) * step(RF - 20.0, d) * step(d, RF - 5.0) * on * noz);
+    float mz = cov(max(RT0 + 2.0 - d, d - RF + 3.0)) * on * noz;
+    vec3 sil = (vec3(0.41, 0.42, 0.44) + vec3(0.47, 0.46, 0.45) * clamp(1.0 - pow(m1 / 5.2, 2.0), 0.0, 1.0)) * (0.85 + 0.3 * clamp((d - RT0) / (RF - RT0), 0.0, 1.0));
+    c = put(c, mix(sil, vec3(1.0, 0.16, 0.12), fl * 0.75), cov(m1 - 5.2) * mz);
+    c = put(c, vec3(0.08), cov(abs(m1 - 5.2) - 0.6) * mz * 0.6);
+    c += vec3(0.47, 0.04, 0.02) * fl * step(RT0 + 1.0, d) * step(d, RF - 1.0) * on * 0.55;
+    c += mix(vec3(0.78, 0.8, 0.84), vec3(1.0, 0.16, 0.12), fl) * exp(-max(m10 - 1.3, 0.0) / 3.0) * span * (0.08 + 0.25 * fl);
+    float zone = (1.0 - noz) * on;
+    float rstr = 0.75 + 0.25 * step(1.2, abs(mod(ang + per / 16.0, per / 8.0) - per / 16.0) * 0.01745 * d);
+    c = put(c, vec3(1.0, 0.133, 0.118) * rstr, cov(max(abs(d - RF + 12.0) - 6.0, 0.0)) * zone);
+    c += vec3(1.0, 0.12, 0.08) * exp(-abs(d - RF + 12.0) / 8.0) * zone * (0.25 + 0.45 * u_shift.x * (1.0 - fl) + 0.6 * fl);
+    // the glass: a soft diagonal sheen, a fine light lip under the hood at the top; the seam at the edge
+    float dg = (q.x + q.y) / RF;
+    c += (1.0 - c) * (exp(-pow((dg + 0.55) / 0.32, 2.0)) * 0.11 + exp(-pow((dg + 1.05) / 0.06, 2.0)) * 0.05 + exp(-abs(d - RF + 2.5) / 1.8) * pow(max(up, 0.0), 2.0) * 0.35);
+    c *= 1.0 - 0.85 * cov(abs(d - RF + 0.5) - 1.2);
+    gl_FragColor = vec4(clamp(c, 0.0, 1.0), cov(d - RF));
+}
+`;
+
+const GINEEDLE = `// The Giallo theme's needle on a layer of its own over the numbers (GLSL ES 1.00): from the centre's edge across the band to
+// its outer edge, widening, a bright core, its soft shadow on the face; the rest see-through.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec4 u_tach;    // centre x, y (this layer), face radius, revs 0..1
+uniform vec4 u_ang;     // 0 at this angle (deg clockwise from 12), sweep deg
+uniform vec3 u_col;     // the needle's colour (red; white on the red face)
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+void main() {
+    vec2 q = v_uv * u_size - u_tach.xy;
+    float an = radians(u_ang.x + u_ang.y * u_tach.w);
+    vec2 un = vec2(sin(an), -cos(an)), nn = vec2(cos(an), sin(an));
+    float r0 = u_tach.z * 0.528 - 2.0, r1 = u_tach.z * 0.86 - 0.5;
+    float al = dot(q, un), pe = abs(dot(q, nn));
+    float w = 2.6 + 1.4 * clamp((al - r0) / (r1 - r0), 0.0, 1.0);
+    vec2 qs = q - vec2(4.0, 6.0);
+    float als = dot(qs, un);
+    vec4 o = vec4(0.0, 0.0, 0.0, clamp(1.0 - (abs(dot(qs, nn)) - w) / 4.0, 0.0, 1.0) * step(r0, als) * step(als, r1) * 0.5);
+    float seg = step(r0, al) * step(al, r1);
+    o = mix(o, vec4(u_col, 1.0), cov(pe - w) * seg);
+    o.rgb = mix(o.rgb, vec3(1.0, 0.84, 0.75), cov(pe - 0.8) * seg * 0.7);
+    gl_FragColor = o;
+}
+`;
+
+module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH, cdash: CDASH, ldash: LDASH, gdash: GDASH, adash: ADASH, gtext: GTEXT, rdash: RDASH, rneedle: RNEEDLE, hfloor: HFLOOR, hdash: HDASH, gibase: GIBASE, giface: GIFACE, gineedle: GINEEDLE };

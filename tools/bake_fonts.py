@@ -175,6 +175,25 @@ CLUSTER_FONTS = [
     # Cruise: calm, light numbers
     # Ribbon: Outfit (SIL OFL), thin and calm: the huge speed, the side readouts, small spaced labels
     ('b_unit', 'Outfit[wght].ttf', 26, UPPER + LOWER + '/', 0, 'Medium'),
+    # Giallo (tools/gen_giallo.py): Michroma (thickened) for the numbers and readings, Barlow for small print and the song
+    ('gi_num', 'Michroma-Regular.ttf', 35, DIGITS, 1),
+    ('gi_speed', 'Michroma-Regular.ttf', 71, DIGITS + '-', 1),
+    ('gi_gear', 'Michroma-Regular.ttf', 51, DIGITS + 'PRNDSM-', 0, None, None, '', 0.0, 3),   # hollow
+    ('gi_am', 'Michroma-Regular.ttf', 17, 'AM', 0),
+    ('gi_rpm', 'Barlow-Medium.ttf', 16, 'RPMx 01'),
+    ('gi_mode', 'Michroma-Regular.ttf', 13, UPPER + ' '),
+    ('gi_info', 'Michroma-Regular.ttf', 16, DIGITS + ':- APM'),
+    ('gi_hdr', 'Michroma-Regular.ttf', 18, UPPER + ' '),
+    ('gi_tp', 'Michroma-Regular.ttf', 28, DIGITS + '.-'),
+    ('gi_tt', 'Barlow-Medium.ttf', 17, DIGITS + '\u00b0FC-'),
+    ('gi_lab', 'Michroma-Regular.ttf', 14, UPPER + ' '),
+    ('gi_val', 'Michroma-Regular.ttf', 26, DIGITS + '.-'),
+    ('gi_unit', 'Barlow-Medium.ttf', 16, LOWER + '\u00b0FC/%'),
+    ('gi_peak', 'Michroma-Regular.ttf', 11, 'PEAK ' + DIGITS + '.-'),
+    ('gi_range', 'Michroma-Regular.ttf', 18, DIGITS + '-'),
+    ('gi_title', 'BarlowSemiCondensed-SemiBold.ttf', 30, ''.join(chr(i) for i in range(32, 127))),
+    ('gi_artist', 'Barlow-Medium.ttf', 21, ''.join(chr(i) for i in range(32, 127))),
+    ('gi_time', 'Michroma-Regular.ttf', 12, DIGITS + ':-'),
     # Hexa (tools/gen_hexa.py): Saira Italic (SIL OFL), its own slant; weight and width per use ([wght, wdth])
     ('hx_num', 'Saira-Italic[wdth,wght].ttf', 50, DIGITS, 0, [700, 118]),
     ('hx_gear', 'Saira-Italic[wdth,wght].ttf', 165, DIGITS + 'PRNDSM-', 0, [800, 125], None, '', 0.0, 5),   # hollow, red

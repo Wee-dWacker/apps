@@ -148,6 +148,20 @@ const THEMES = {
         numBlack: [30, 30, 34, 255], numBlackLow: [8, 8, 10, 255],         // the red face's redline number
         shade: [0, 0, 0, 210],
     },
+    // Giallo (layout giallo.json, tools/gen_giallo.py): a hooded rev counter (its face yellow, red, silver or gunmetal) between
+    // two round pods; white type, gold accents. The numbers per face: ink (dark) or white, the redline's red or ink.
+    giallo: {
+        name: 'Giallo',
+        fg: [240, 240, 244, 255], dim: [200, 200, 206, 255], track: [38, 38, 42, 255], arc: [240, 240, 244, 255],
+        glow: 0.85, stripe: false,
+        bar: { low: [255, 188, 22], mid: [255, 188, 22], high: [230, 34, 28], midAt: 'shift' },
+        rev: { from: [230, 34, 28], to: [230, 34, 28] },
+        bg: [0, 0, 0, 255], panel: [0, 0, 0, 255], line: [255, 188, 22, 255], head: [236, 236, 240, 255],
+        ink: [22, 18, 10, 255], accent: [255, 188, 22, 255], well: [0, 0, 0, 255], faint: [150, 150, 156, 255],
+        hot: [230, 34, 28, 255], cool: [255, 188, 22, 255],
+        gold: [255, 228, 130, 255], goldDeep: [240, 164, 12, 255],
+        numRed: [150, 20, 14, 255], numRedB: [215, 26, 18, 255], numWhite: [240, 240, 244, 255],
+    },
     // Hexa (layout hexa.json, tools/gen_hexa.py): a glass rev arc over a floor of lit hex tiles, cyan-framed glass gauges
     // either side; white type, cyan icons and units, a red gear.
     hexa: {

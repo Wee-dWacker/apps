@@ -349,10 +349,17 @@ const PRED_AHEAD = 500;          // rpm at most it runs ahead of the last readin
 const PRED_FLOOR = 800;          // never below this (or the reading, if lower); falling revs are not run ahead (0.30.2)
 const PRED_SLOPE = 30;           // rpm per ms it runs on at most (an M4 free-revving is ~15)
 const PRED_MAX = 9500;           // and never past this
-const SHIFT_DASH = { cdash: 1, ldash: 1, adash: 1, gdash: 1, rdash: 1, hdash: 1 };   // dashes whose u_shift _tachTick sends
+const SHIFT_DASH = { cdash: 1, ldash: 1, adash: 1, gdash: 1, rdash: 1, hdash: 1, gibase: 1, giface: 1 };   // dashes whose u_shift _tachTick sends
 const PULL_LOW = 0.2, PULL_RESET_MS = 4000, PULL_SHOW = 0.3;   // Vetro's peak boost: bar under which a pull ends, ms, bar to show from
 const REV_PEAK_DROP = 0.06, REV_PEAK_HOLD = 400, REV_PEAK_FADE = 1000, REV_PEAK_MIN = 0.45;   // Vetro's lit ladder: its peak mark
-const HEXA_PEAK_HOLD = 2500;     // ms: Hexa's peak mark stays this long after a pull before it fades
+const HEXA_PEAK_HOLD = 2500;
+// Giallo's faces ("gialloFace"): the band's colour, its stripes' near the top, the needle's (0..1)
+const GIALLO_FACES = {
+    yellow: { face: [1.0, 0.737, 0.086], zone: [0.965, 0.5, 0.094], needle: [0.78, 0.08, 0.063] },
+    red: { face: [0.84, 0.13, 0.1], zone: [0.5, 0.04, 0.03], needle: [0.95, 0.95, 0.96] },
+    silver: { face: [0.78, 0.79, 0.82], zone: [0.92, 0.25, 0.14], needle: [0.78, 0.08, 0.063] },
+    dark: { face: [0.25, 0.27, 0.31], zone: [0.62, 0.12, 0.08], needle: [0.92, 0.12, 0.08] },
+};     // ms: Hexa's peak mark stays this long after a pull before it fades
 const TUNE_STALE_MS = 6000, TUNE_RAIL_MAX = 35, TUNE_TIMEOUT_MS = 600, TUNE_RETRY_MS = 5000;   // Vetro's Tuning tiles: a reading older than this shows none; the rail's scale, MPa
 const TACH_MS = 16;              // ~60 Hz: the rev counter's needle / band alone (_tachTick), the display's own frame rate
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
@@ -384,7 +391,7 @@ function cachedText(w, h, s, o) {
 }
 // settings that always rebuild (they pick another layout, change the theme's colours or what is placed where); every
 // other setting first tries _softSwitch, which swaps text in the layers already on the cluster
-const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'mapInTheme', 'circuitMap', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroCamTach', 'showBoost', 'vetroHv'];
+const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'mapInTheme', 'circuitMap', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroCamTach', 'showBoost', 'vetroHv', 'gialloRight', 'gialloFace'];
 // (0.17.4: "Leave BMW's bottom strip clear" is gone. Since 0.17.0 every cluster theme ends above BMW's strip anyway;
 // its squeeze to 662 / 720 only lifted the theme off the bottoms of BMW's own gauges, car photo Nov 14 2026.)
 // settings that only change what a text shows (the next tick paints it), no rebuild
@@ -394,7 +401,7 @@ const CIRCUIT_COLORS = {
     yellow: { band: [0.95, 0.74, 0.04], ink: [255, 255, 255, 255] },
     blue: { band: [0.05, 0.33, 0.78], ink: [255, 255, 255, 255] },
 };
-const LOOK_KEYS = ['backdrops', 'apexBackdrop', 'aeroBackdrop'];   // only a dash's uniforms change (_dashLook): no rebuild
+const LOOK_KEYS = ['backdrops', 'apexBackdrop', 'aeroBackdrop', 'gialloBg'];   // only a dash's uniforms change (_dashLook): no rebuild
 const LIVE_KEYS = ['tachResponse', 'warnOil', 'warnCoolant', 'warnBoost', 'warnIntake', 'warnOilP', 'badge', 'badgeBMW', 'gFlipLat', 'gFlipLong', 'gRange', 'gTrail'];
 // g (after cauliflowermossgrape's G-Force, MIT, idea only): a sample over G_BAD is a bad reading, not a corner;
 // the rest are averaged over G_AVG_MS so kerbs and potholes don't throw the dot about
@@ -437,7 +444,7 @@ function mediaText(v) {
 /** Seconds as m:ss. */
 function clockOf(sec) { const t = Math.max(0, Math.floor(sec)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }   // its speed scale: 0..200 mph by 20, 0..330 km/h by 30 (linear)
 const ROAD_DASH_M = 12;            // the Sport road: metres per dash and gap (shaders.js sdash u_road)
-const CUE_TYPES = { lights: true, shiftbar: true, revbar: true, revarc: true, ribbon: true, mtach: true, cdash: true, ldash: true, gdash: true, adash: true, rdash: true, hdash: true };
+const CUE_TYPES = { lights: true, shiftbar: true, revbar: true, revarc: true, ribbon: true, mtach: true, cdash: true, ldash: true, gdash: true, adash: true, rdash: true, hdash: true, gibase: true, giface: true };
 // the shift-light test (page.js Alerts): rpm climbs from TEST_FROM to just past the shift point, then holds
 const TEST_FROM = 1500, TEST_CLIMB_MS = 2500, TEST_HOLD_MS = 1200;
 // night colours (Cluster Themes "nightDim"): after sunset the theme's whites and greys go to this brightness
@@ -2531,7 +2538,7 @@ class HudApp {
         else if (w.type === 'icon' && w.icon === 'carXray') this._blit(x, null, paintCarXray(w.w, w.h));   // Vetro's x-ray car
         else if (w.type === 'icon' && w.icon === 'hexaPanel') this._blit(x, null, paintHexaPanel(w.w, w.h, w.pts.map((p) => [p[0] - w.x, p[1] - w.y])));   // Hexa's HV panel
         else if (w.type === 'icon') this._blit(x, null, paintIcon(w.icon, w.w, w.h, color(t, w.color || 'fg')));
-        if (w.type === 'cdash' || w.type === 'ldash' || w.type === 'gdash' || w.type === 'adash' || w.type === 'rdash') this._dashLook(x);
+        if (w.type === 'cdash' || w.type === 'ldash' || w.type === 'gdash' || w.type === 'adash' || w.type === 'rdash' || w.type === 'gibase') this._dashLook(x);
         if (w.type === 'sdash') {
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_geo', w.geo);
@@ -2674,6 +2681,36 @@ class HudApp {
             c.uniform(ref, 'u_ang', w.ang);
             c.uniform(ref, 'u_rev', [0, 0, 0, 0]);
             c.uniform(ref, 'u_shift', [0, 0]);
+        } else if (w.type === 'gibase') {
+            // Giallo's backdrop (tools/gen_giallo.py): "geo" [tach cx, cy, face r, hood offset], "pod" [the pods' dx, y, r, rim
+            // width], "hdr" [right header x, left], "rows" [bars' x0, x1, first y, step], "bars" (4: { signal, min, max, red,
+            // alt... }), "fuel" [x0, x1, y], "fuelL" [x0, x1], "car" [cx, cy, dx, dy], "prog" [x0, x1, y], "tile" [x, y, size];
+            // a full-panel layer at 0, 0
+            const F = GIALLO_FACES[this.setting('gialloFace')] || GIALLO_FACES.yellow;
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_geo', w.geo);
+            c.uniform(ref, 'u_pod', w.pod);
+            c.uniform(ref, 'u_face', F.face);
+            c.uniform(ref, 'u_shift', [0, 0]);
+            c.uniform(ref, 'u_panel', [this.setting('gialloRight') === 'tires' ? 0 : 1, 0, w.hdr[0], w.hdr[1]]);
+            c.uniform(ref, 'u_rows', w.rows);
+            c.uniform(ref, 'u_barV', [0, 0, 0, 0]);
+            c.uniform(ref, 'u_barR', this._gialloBars(w).map((b) => (b && isNum(b.red) ? b.red : 1)));
+            c.uniform(ref, 'u_fuel', w.fuel.concat([0]));
+            c.uniform(ref, 'u_fuelL', w.fuelL);
+            c.uniform(ref, 'u_car', w.car);
+            c.uniform(ref, 'u_tyre', [0, 0, 0, 0]);
+            c.uniform(ref, 'u_prog', w.prog.concat([-1]));
+            c.uniform(ref, 'u_tile', w.tile.concat([0]));
+            c.uniform(ref, 'u_hole', this._hole(w));
+        } else if (w.type === 'giface' || w.type === 'gineedle') {
+            // Giallo's face and needle: "tach" [cx, cy, face r, start deg, sweep deg, thousands]
+            const T = w.tach, F = GIALLO_FACES[this.setting('gialloFace')] || GIALLO_FACES.yellow;
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_tach', [T[0] - w.x, T[1] - w.y, T[2], 0]);
+            c.uniform(ref, 'u_ang', [T[3], T[4], T[5], 0]);
+            if (w.type === 'giface') { c.uniform(ref, 'u_face', F.face); c.uniform(ref, 'u_zone', F.zone); c.uniform(ref, 'u_shift', [0, 0]); }
+            else c.uniform(ref, 'u_col', F.needle);
         } else if (w.type === 'rneedle') {
             // Vetro's needle over the numbers (tools/gen_vetro.py): "tach" as the dash's; white on the red face
             const T = w.tach;
@@ -3027,6 +3064,7 @@ class HudApp {
         if (x.w.type === 'cdash') x.c.uniform(x.ref, 'u_bgStyle', [this.setting('apexBackdrop') === 'carbon' ? 1 : 0]);
         if (x.w.type === 'rdash') x.c.uniform(x.ref, 'u_dial', [{ red: 1, yellow: 2 }[this.setting('vetroDial')] || 0]);
         if (x.w.type === 'adash') x.c.uniform(x.ref, 'u_bgStyle', [{ carbon: 1, metal: 2 }[this.setting('aeroBackdrop')] || 0]);
+        if (x.w.type === 'gibase') { const b = { plain: 0, spot: 1, carbon: 2 }[this.setting('gialloBg')]; x.c.uniform(x.ref, 'u_bg', [isNum(b) ? b : 2]); }
     }
 
     _barsOf(w) { return (w.bars || []).map((b) => this._pickOf(b)); }
@@ -3112,6 +3150,9 @@ class HudApp {
             }
         }
     }
+
+    /** Giallo's four gauge bars, each its "alt" while "altWhen" is off (Show boost off: intake). */
+    _gialloBars(w) { return [0, 1, 2, 3].map((i) => this._vetroBar((w.bars || [])[i])); }
 
     /** A Vetro left bar: its own signal, or its "alt" while the setting "altWhen" is off ("Show boost" off: intake). */
     _vetroBar(b) { return b && b.alt && this.setting(b.altWhen) === false ? Object.assign({}, b, { signal: b.alt, min: b.altMin, max: b.altMax }, isNum(b.altRed) ? { red: b.altRed } : null) : b; }
@@ -3203,6 +3244,12 @@ class HudApp {
         let sh = null;
         this.widgets.forEach((x) => {
             if (x.sheet || !x.ref) return;
+            // the shift light (the tach flashing red) of the dashes that have one (Giallo's backdrop too: its hood)
+            if (SHIFT_DASH[x.w.type]) {
+                sh = sh || this._shiftNow(now);
+                const sk = sh.join(',');
+                if (sk !== x.lastShift) { x.lastShift = sk; x.c.uniform(x.ref, 'u_shift', sh); }
+            }
             const u = this._tachUniform(x);
             if (!u) return;
             const k = x.w.type === 'hdash' ? u[1].join(',') : u[1][3];
@@ -3211,12 +3258,6 @@ class HudApp {
             if (x.w.type === 'rdash' && this.setting('vetroRev') === 'ladder') {
                 const pv = this._revPeak(now, u[1][3]), pk = pv.join(',');
                 if (pk !== x.lastRevPeak) { x.lastRevPeak = pk; x.c.uniform(x.ref, 'u_rev', [1, pv[0], pv[1]]); }
-            }
-            // the shift light (the tach flashing red) of the dashes that have one
-            if (SHIFT_DASH[x.w.type]) {
-                sh = sh || this._shiftNow(now);
-                const sk = sh.join(',');
-                if (sk !== x.lastShift) { x.lastShift = sk; x.c.uniform(x.ref, 'u_shift', sh); }
             }
         });
     }
@@ -3239,7 +3280,7 @@ class HudApp {
         if (w.type === 'cdash') { const T = w.tach; return ['u_tachA', [T[4], T[5], T[6], f(T[6] * 1000)]]; }
         if (w.type === 'ldash') { const A = w.arc; return ['u_arcA', [A[4], A[5], A[6], f(A[7] * 1000)]]; }
         if (w.type === 'adash') { const Sc = w.scale; return ['u_scale', [Sc[0] - w.x, Sc[1] - w.x, Sc[2], f(Sc[2] * 1000)]]; }
-        if (w.type === 'gdash' || w.type === 'rdash' || w.type === 'rneedle') { const T = w.tach; return ['u_tach', [T[0] - w.x, T[1] - w.y, T[2], f(T[5] * 1000)]]; }
+        if (w.type === 'gdash' || w.type === 'rdash' || w.type === 'rneedle' || w.type === 'giface' || w.type === 'gineedle') { const T = w.tach; return ['u_tach', [T[0] - w.x, T[1] - w.y, T[2], f(T[5] * 1000)]]; }
         if (w.type === 'vdash') { const T = w.tach; return ['u_tachA', [T[4], T[5], T[6], f(VDASH_RPM)]]; }
         // Hexa: the last pull's peak and its fade, then the revs
         if (w.type === 'hdash') { const rv = f(w.ang[2] * 1000), pv = this._revPeak(Date.now(), rv, HEXA_PEAK_HOLD); return ['u_rev', [pv[0], pv[1], 0, rv]]; }
@@ -3591,6 +3632,21 @@ class HudApp {
             x.c.uniform(x.ref, 'u_tyre', ts);
             const F = w.fuel;
             x.c.uniform(x.ref, 'u_fuel', [F[0] - w.x, F[1] - w.y, F[2] - w.y, fl]);
+        } else if (w.type === 'gibase') {
+            // Giallo: the gauge bars, the tyres, the fuel, the song's progress
+            const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 400) / 400;
+            const bars = this._gialloBars(w);
+            const bv = bars.map((b) => { const v = b ? this._raw(b.signal) : null; return isNum(v) ? q((v - b.min) / (b.max - b.min)) : 0; });
+            const ts = ['FL', 'FR', 'RL', 'RR'].map((k) => { const v = this._tyre('p', k); return isNum(v) ? (Math.round(v * 14.5038) < 30 ? 2 : 1) : 0; });
+            const fuel = this._raw('fuel'), fl = isNum(fuel) ? q(fuel) : 0;
+            const e = this._mediaElapsed(), pr = this._mediaOn() && e !== null && this.media.total > 0 ? q(e / this.media.total) : -1;
+            const key = bv.concat(ts, [fl, pr]).join('|');
+            if (!force && key === x.last) return;
+            x.last = key;
+            x.c.uniform(x.ref, 'u_barV', bv);
+            x.c.uniform(x.ref, 'u_tyre', ts);
+            x.c.uniform(x.ref, 'u_fuel', w.fuel.concat([fl]));
+            x.c.uniform(x.ref, 'u_prog', w.prog.concat([pr]));
         } else if (w.type === 'hfloor') {
             // Hexa: the power and torque bars (% of the engine's peaks), the fuel bar, each panel's warning
             const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 200) / 200;

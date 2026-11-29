@@ -2,7 +2,7 @@
   "id": "cluster_themes",
   "title": "Cluster Themes",
   "description": "Redraws the instrument cluster as Apex, a needle rev counter with boost, oil temperature, a G-meter, coolant and fuel; Veloce, a wide arc of lit tiles over a hex backdrop with a big hollow gear and four side scales; or Off for BMW's own cluster",
-  "version": "0.30.2",
+  "version": "0.31.0",
   "autostart": true,
   "vendor": "custom",
   "loggingId": "OAC1",
@@ -146,6 +146,10 @@
         [
           "hexa",
           "Hexa"
+        ],
+        [
+          "giallo",
+          "Giallo"
         ]
       ]
     },
@@ -188,6 +192,10 @@
         [
           "hexa",
           "Hexa"
+        ],
+        [
+          "giallo",
+          "Giallo"
         ]
       ]
     },
@@ -224,6 +232,10 @@
         [
           "hexa",
           "Hexa"
+        ],
+        [
+          "giallo",
+          "Giallo"
         ]
       ]
     },
@@ -260,6 +272,10 @@
         [
           "hexa",
           "Hexa"
+        ],
+        [
+          "giallo",
+          "Giallo"
         ]
       ]
     },
@@ -914,6 +930,27 @@
           "Tire pressures"
         ]
       ]
+    },
+    {
+      "key": "gialloFace",
+      "label": "Tach colour (Giallo)",
+      "type": "choice",
+      "default": "yellow",
+      "options": [["yellow", "Yellow"], ["red", "Red"], ["silver", "Silver"], ["dark", "Gunmetal"]]
+    },
+    {
+      "key": "gialloRight",
+      "label": "Right panel (Giallo)",
+      "type": "choice",
+      "default": "gauges",
+      "options": [["gauges", "Gauges"], ["tires", "Tires"]]
+    },
+    {
+      "key": "gialloBg",
+      "label": "Background (Giallo)",
+      "type": "choice",
+      "default": "carbon",
+      "options": [["carbon", "Carbon"], ["spot", "Spotlight"], ["plain", "Plain"]]
     },
     {
       "key": "vetroDial",
