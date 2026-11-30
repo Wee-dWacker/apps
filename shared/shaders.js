@@ -3164,7 +3164,7 @@ void main() {
 `;
 
 const HDASH = `// The Hexa theme's rev arc on a layer of its own (GLSL ES 1.00), layout made by tools/gen_hexa.py: one wide circular
-// arc of 23 glass blocks, blue through white to orange and red, lit up to the revs (the last 700 rpm brighter), each
+// arc of 23 glass blocks, blue through white to orange and red, lit right up to the needle (the last 700 rpm brighter), each
 // block glossy and light outside, a shadow line across its middle, deep inside, a dark gap between blocks; a white scale
 // line with ticks inside it, a cyan cap at 0, the needle (two red lines), the peak of the last pull (held, fading), and
 // the shift light (every lit block red, glowing). The rest see-through (the backdrop and the map are under it).
@@ -3219,7 +3219,7 @@ void main() {
     if (r < R && r > R - TH && k > 0.0 && k < KE) {
         float bi = floor(k / BW), w = fract(k / BW), kc = (bi + 0.5) * BW;
         float u = (R - r) / TH;
-        bool on = kc * 1000.0 <= rk * 1000.0 + 0.5;
+        bool on = k <= rk;                                  // lit right up to the needle, part of a block too
         vec3 base = on && flash > 0.5 ? vec3(1.0, 0.157, 0.157) : revCol(k);
         float hi = max(0.0, 1.0 - u / 0.42) * max(0.0, 1.0 - 0.8 * w);
         vec3 col = base * (u < 0.46 ? 1.12 : 0.62 - 0.22 * (u - 0.46) / 0.54) + (1.0 - base) * 0.38 * hi * hi;
@@ -3227,8 +3227,8 @@ void main() {
         col *= (1.08 - 0.22 * w) * (1.0 - 0.5 * exp(-w / 0.05));
         if (u < 0.045) col = col * 0.45 + 0.55;
         if (u > 0.955) col = col * 0.6 + 0.3;
-        if (!on) col *= kc >= 6.0 ? 0.735 : 0.42;
-        else if (rk - kc < 0.7 && flash < 0.5) col = col * 1.22 + 0.07;
+        if (!on) col *= k >= 6.0 ? 0.735 : 0.42;
+        else if (rk - k < 0.7 && flash < 0.5) col = col * 1.22 + 0.07;
         float gapd = min(w, 1.0 - w) * BW * pxk;
         col = mix(vec3(0.008, 0.016, 0.031), clamp(col, 0.0, 1.0), clamp(gapd - 2.25 + 0.5, 0.0, 1.0));
         float ca = clamp(min(R - r, r - R + TH) + 0.5, 0.0, 1.0) * clamp(min(k, KE - k) * pxk - 1.75, 0.0, 1.0);
