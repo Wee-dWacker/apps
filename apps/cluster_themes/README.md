@@ -83,6 +83,7 @@ A hooded rev counter between two round pods, its face lit through like the class
 - **Middle:** RPM x1000, the drive mode, the speed in gold, its unit; the gear (A / M beside it) on a lit band; the clock and the outside temperature in the panel at the foot (the car doesn't report its odometer to apps).
 - **Right pod** ("Right panel", Gauges by default): boost (with the pull's peak), oil temperature, coolant and oil pressure with slim bars, or the tyres: pressures and temperatures round the car, each wheel green, or red under 30 psi. The fuel and range at its foot.
 - **Left pod:** now playing (the song, the artist, its progress), or Waze's map with "Show Waze map inside the theme" on. Album art isn't shown yet: a music tile stands in for it.
+- **HV battery** (the "HV battery gauge" setting, plug-in hybrids): a vertical bar left of the left pod with the battery's charge, gold, amber under 20 %, red under 10 %.
 - **Background** ("Background", Carbon by default): carbon under a spotlight, the spotlight alone, or plain.
 
 The type is Michroma and Barlow. The layout is made by `tools/gen_giallo.py`; the backdrop, the face and the needle are three shaders (gibase, giface, gineedle).

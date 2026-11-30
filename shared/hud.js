@@ -2711,6 +2711,11 @@ class HudApp {
             c.uniform(ref, 'u_ang', [T[3], T[4], T[5], 0]);
             if (w.type === 'giface') { c.uniform(ref, 'u_face', F.face); c.uniform(ref, 'u_zone', F.zone); c.uniform(ref, 'u_shift', [0, 0]); }
             else c.uniform(ref, 'u_col', F.needle);
+        } else if (w.type === 'gihv') {
+            // Giallo's HV battery: "bar" [x0, y0, x1, y1] of the segments, on the panel
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_bar', [w.bar[0] - w.x, w.bar[1] - w.y, w.bar[2] - w.x, w.bar[3] - w.y]);
+            c.uniform(ref, 'u_lvl', [-1]);
         } else if (w.type === 'rneedle') {
             // Vetro's needle over the numbers (tools/gen_vetro.py): "tach" as the dash's; white on the red face
             const T = w.tach;
@@ -3632,6 +3637,11 @@ class HudApp {
             x.c.uniform(x.ref, 'u_tyre', ts);
             const F = w.fuel;
             x.c.uniform(x.ref, 'u_fuel', [F[0] - w.x, F[1] - w.y, F[2] - w.y, fl]);
+        } else if (w.type === 'gihv') {
+            const v = this._raw('hvSoc'), lv = isNum(v) ? Math.round(Math.min(1, Math.max(0, v / 100)) * 200) / 200 : -1;
+            if (!force && lv === x.last) return;
+            x.last = lv;
+            x.c.uniform(x.ref, 'u_lvl', [lv]);
         } else if (w.type === 'gibase') {
             // Giallo: the gauge bars, the tyres, the fuel, the song's progress
             const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 400) / 400;

@@ -156,6 +156,15 @@ def build(fonts):
     text('t_el', HXL - 135, PGY + 20, 60, '{{mediaElapsed}}', 'gi_time', 'faint', 'left', toggle=NM)
     text('t_left', HXL + 135, PGY + 20, 70, '{{mediaLeft}}', 'gi_time', 'faint', 'right', toggle=NM)
 
+    # --- the HV battery ("HV battery gauge", plug-in hybrids): a vertical bar in its own housing left of the left pod
+    HX0, HX1, HY0, HY1 = 74, 96, 330, 596
+    widgets.append({'id': 'hv', 'type': 'gihv', 'class': 'content', 'z': 4, 'x': HX0 - 16, 'y': HY0 - 64, 'w': HX1 - HX0 + 32,
+                    'h': HY1 - HY0 + 80, 'bar': [HX0, HY0, HX1, HY1], 'toggle': 'vetroHv', 'conn': 2})
+    HC = (HX0 + HX1) / 2
+    text('hv_l', HC, HY0 - 46, 50, 'HV', 'gi_lab', 'dim', toggle='vetroHv', rate=60000)
+    text('hv_v', HC + 6, HY0 - 22, 44, '{{hvSoc}}', 'gi_range', 'fg', 'right', toggle='vetroHv')
+    text('hv_u', HC + 8, HY0 - 21, 16, '%', 'gi_unit', 'dim', 'left', toggle='vetroHv', rate=60000)
+
     # --- the strip: covered, nothing in it; BMW's gear and programme block left clear
     widgets += [
         {'id': 'strip_cover_l', 'type': 'fill', 'class': 'content', 'z': 0, 'x': 0, 'y': 660, 'w': 1214, 'h': 60,
@@ -175,7 +184,7 @@ def build(fonts):
         if w['type'] == 'text' and 'rate' not in w and not w.get('own'):
             toks = [t.split('}}')[0] for t in w['text'].split('{{')[1:]]
             if any(t in ('oil', 'intake', 'oilP', 'coolant', 'mode', 'range', 'mediaTitle', 'mediaArtist', 'mediaElapsed',
-                         'mediaLeft', 'pullPeak', 'pullPeakLabel', 'progAM') or t.startswith('tyre') for t in toks):
+                         'mediaLeft', 'pullPeak', 'pullPeakLabel', 'progAM', 'hvSoc') or t.startswith('tyre') for t in toks):
                 continue
             w['rate'] = 2000 if all(t.startswith('u:') for t in toks) else 1000
     return {

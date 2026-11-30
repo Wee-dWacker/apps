@@ -41,6 +41,7 @@ const TYPES = {
     gibase: ['geo', 'pod', 'hdr', 'rows', 'fuel', 'fuelL', 'car', 'prog', 'tile'],
     giface: ['tach'],
     gineedle: ['tach'],
+    gihv: ['bar'],
     adash: ['rail', 'scale', 'car', 'fuel'],
     mtach: ['side', 'y0', 'y8', 'ym', 'xm', 'kTop', 'kBot', 'wBot', 'wTop'],
     icon: ['icon'],

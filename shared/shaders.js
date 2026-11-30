@@ -3565,4 +3565,37 @@ void main() {
 }
 `;
 
-module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH, cdash: CDASH, ldash: LDASH, gdash: GDASH, adash: ADASH, gtext: GTEXT, rdash: RDASH, rneedle: RNEEDLE, hfloor: HFLOOR, hdash: HDASH, gibase: GIBASE, giface: GIFACE, gineedle: GINEEDLE };
+const GIHV = `// Giallo's HV battery gauge ("HV battery gauge" on), its own small layer left of the left pod (GLSL ES 1.00): a dark
+// rounded housing with a fine grey edge, a vertical bar of u_segs.x segments filling from the bottom to u_lvl (gold, amber
+// under 20 %, red under 10 %), small ticks at the quarters. The bar's box: u_bar (left, top, right, bottom, this layer).
+precision mediump float;
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec4 u_bar;
+uniform float u_lvl;    // 0..1 (< 0: no reading)
+float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+float rbox(vec2 p, vec2 c, vec2 h, float r) { vec2 q = abs(p - c) - h + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+void main() {
+    vec2 p = v_uv * u_size;
+    float hd = rbox(p, u_size * 0.5, u_size * 0.5 - 1.0, 14.0);
+    vec4 o = vec4(0.063, 0.063, 0.07, 0.92 * cov(hd));
+    o.rgb = mix(o.rgb, vec3(0.275, 0.275, 0.3), cov(abs(hd + 0.5) - 0.5));
+    float H = u_bar.w - u_bar.y, seg = H / 20.0;
+    float k = floor((u_bar.w - p.y) / seg), fy = (u_bar.w - p.y) - k * seg;
+    float lv = max(u_lvl, 0.0);
+    vec3 on = lv < 0.1 ? vec3(0.9, 0.12, 0.1) : lv < 0.2 ? vec3(1.0, 0.55, 0.08) : vec3(1.0, 0.737, 0.086);
+    if (k >= 0.0 && k < 20.0 && p.x >= u_bar.x && p.x <= u_bar.z && fy > 1.5 && fy < seg - 1.5) {
+        bool lit = (k + 0.5) / 20.0 <= lv;
+        o = vec4(lit ? on * (0.9 + 0.1 * fy / seg) : vec3(0.149, 0.149, 0.165), 1.0);
+    }
+    // a soft glow round the lit part
+    float gx = max(max(u_bar.x - p.x, p.x - u_bar.z), 0.0), gy = max(max(u_bar.w - lv * H - p.y, p.y - u_bar.w), 0.0);
+    if (lv > 0.0 && o.a > 0.5 && (gx > 0.0 || gy > 0.0)) o.rgb += on * 0.25 * exp(-length(vec2(gx, gy)) / 4.0);
+    float qk = abs(fract((u_bar.w - p.y) / H * 4.0 + 0.5) - 0.5) * H / 4.0;
+    float tk = cov(qk - 0.5) * step(u_bar.z + 4.0, p.x) * step(p.x, u_bar.z + 9.0) * step(u_bar.y + 4.0, p.y) * step(p.y, u_bar.w - 4.0);
+    o.rgb = mix(o.rgb, vec3(0.59, 0.59, 0.61), tk);
+    gl_FragColor = o;
+}
+`;
+
+module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH, cdash: CDASH, ldash: LDASH, gdash: GDASH, adash: ADASH, gtext: GTEXT, rdash: RDASH, rneedle: RNEEDLE, hfloor: HFLOOR, hdash: HDASH, gibase: GIBASE, giface: GIFACE, gineedle: GINEEDLE, gihv: GIHV };
