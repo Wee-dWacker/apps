@@ -470,6 +470,10 @@ const HV_SOC = { ecu: 0x07, did: 'DDBC', bytes: 2, at: 0, factor: 0.1, offset: 0
 const FUEL_OBD = { obd: '2F', bytes: 1, at: 0, factor: 100 / 255, offset: 0, min: 0, max: 100, timeoutMs: 1000 };
 const FUEL_EVERY_MS = 10000, FUEL_RETRY_MS = 300000, FUEL_STALE_MS = 60000;
 const HV_EVERY_MS = 5000, HV_RETRY_MS = 60000, HV_STALE_MS = 20000;
+// The electric range ("evRange"): the charge times km per % of it, learned from this car's electric driving (engine off,
+// moving: the distance against the charge it used, regen included), kept in evrange.json; until 3 % of it has been
+// driven, EV_KM_PER_PCT (a typical plug-in hybrid: about 50 km on a full charge). The last EV_KEEP_KM km count.
+const EV_KM_PER_PCT = 0.5, EV_MIN_PCT = 3, EV_KEEP_KM = 150;
 // BMW's speed scale: even steps to 120 mph (180 km/h), then wider ones to 200 mph (320 km/h)
 const SPEED_SCALE = { us: [0, 20, 40, 60, 80, 100, 120, 160, 200], metric: [0, 30, 60, 90, 120, 150, 180, 250, 320] };
 /** speed (display unit) -> 0..1 along a scale of evenly spaced labels */
@@ -616,6 +620,10 @@ class HudApp {
         this.needsOilP = false;          // a shown widget uses the oil pressure
         this.layoutPicks = {};           // the layout's "picks": what a bar with "pick" shows per setting value
         this.hvSoc = null; this.hvSocAt = 0;  // %, a plug-in hybrid's battery charge (HV_SOC)
+        this.evFile = path.join(ctx.dataDir || '.', 'evrange.json');
+        this.ev = { km: 0, pct: 0 };         // electric driving learned: km, % of charge it used
+        try { const e = JSON.parse(fs.readFileSync(this.evFile, 'utf8')); if (isNum(e.km) && isNum(e.pct)) this.ev = { km: e.km, pct: e.pct }; } catch (e) { /* none yet */ }
+        this.evLast = null;                  // the last reading: { t, soc }
         this.needsHv = false;            // a shown widget uses it
         this.fuelObd = null; this.fuelObdAt = 0;  // %, the fuel level from the engine unit (FUEL_OBD)
         this.needsFuel = false;          // a shown widget uses the fuel level
@@ -745,7 +753,7 @@ class HudApp {
         this.needsBoost = /boost/.test(j);
         this.needsIntake = /intake/.test(j);
         this.needsOilP = /oilP/.test(j);
-        this.needsHv = /hvSoc/.test(j);
+        this.needsHv = /hvSoc|evRange/.test(j);
         this.needsFuel = /fuel/i.test(j);
         this.needsTune = /\{\{(afr|hpfp|timing|knockR)/.test(j);
     }
@@ -1182,6 +1190,7 @@ class HudApp {
                     if (isNum(v)) {
                         if (hvMiss >= 3 || !isNum(this.hvSoc)) this.log.info('hybrid battery: ' + v.toFixed(1) + ' % from the battery unit (SME 0x07, DDBC)');
                         this.hvSoc = v; this.hvSocAt = Date.now(); hvMiss = 0;
+                        this._evLearn(v, this.hvSocAt);
                     } else if (++hvMiss === 3) {
                         this.log.info('hybrid battery: no answer from the battery unit (' + ((rd.raws[rd.key(HV_SOC)] || {}).why || '?') + '); asked once a minute');
                     }
@@ -2023,6 +2032,7 @@ class HudApp {
             case 'u:dist': return us ? 'MI' : 'KM';
             case 'avgSpeed': { const v = this._avgSpeed(); return fix(isNum(v) ? (us ? v * 0.621371 : v) : v, 0); }
             case 'range': { const v = this._raw('range'); return fix(isNum(v) ? (us ? v * 0.621371 : v) : v, 0); }
+            case 'evRange': { const v = this._evRangeKm(); return fix(isNum(v) ? (us ? v * 0.621371 : v) : v, 0); }
             case 'ambient': {
                 const v = this._raw('ambient');
                 if (!isNum(v)) return '--';
@@ -3154,6 +3164,34 @@ class HudApp {
                 this.log.info('tuning: ' + k + ': ' + (c2.did || 'OBD ' + c2.obd) + ' gives nothing (' + ((rd.raws[rd.key(c2)] || {}).why || '?') + ')');
             }
         }
+    }
+
+    /**
+     * The electric range's learning (EV_KM_PER_PCT): between two charge readings, while moving on electric power alone
+     * (revs under 300), the distance at the current speed and the charge used; saved now and then.
+     */
+    _evLearn(soc, t) {
+        const L = this.evLast;
+        this.evLast = { t, soc };
+        if (!L) return;
+        const dt = t - L.t, d = this.car.data(), sp = d.speed, rpm = this._raw('rpm');
+        if (dt <= 0 || dt > 15000 || !isNum(sp) || sp < 5 || !isNum(rpm) || rpm >= 300) return;
+        const km = sp * dt / 3600000, used = L.soc - soc;
+        if (used < -2) return;               // charging, not driving
+        this.ev.km += km; this.ev.pct += used;
+        if (this.ev.km > EV_KEEP_KM) { const f = EV_KEEP_KM / this.ev.km; this.ev.km *= f; this.ev.pct *= f; }
+        if (!this.evSaved || t - this.evSaved > 60000) {
+            this.evSaved = t;
+            try { fs.writeFileSync(this.evFile, JSON.stringify(this.ev)); } catch (e) { this.log.warn('EV range: cannot save ' + this.evFile + ' (' + e.message + ')'); }
+        }
+    }
+
+    /** The electric range now, km (null: no charge reading). */
+    _evRangeKm() {
+        const soc = this._raw('hvSoc');
+        if (!isNum(soc)) return null;
+        const per = this.ev.pct >= EV_MIN_PCT && this.ev.km > 0 ? Math.min(3, Math.max(0.15, this.ev.km / this.ev.pct)) : EV_KM_PER_PCT;
+        return Math.max(0, soc * per);
     }
 
     /** Giallo's four gauge bars, each its "alt" while "altWhen" is off (Show boost off: intake). */

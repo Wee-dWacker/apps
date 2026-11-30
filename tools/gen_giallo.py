@@ -156,14 +156,20 @@ def build(fonts):
     text('t_el', HXL - 135, PGY + 20, 60, '{{mediaElapsed}}', 'gi_time', 'faint', 'left', toggle=NM)
     text('t_left', HXL + 135, PGY + 20, 70, '{{mediaLeft}}', 'gi_time', 'faint', 'right', toggle=NM)
 
-    # --- the HV battery ("HV battery gauge", plug-in hybrids): a vertical bar in its own housing left of the left pod
-    HX0, HX1, HY0, HY1 = 74, 96, 330, 596
-    widgets.append({'id': 'hv', 'type': 'gihv', 'class': 'content', 'z': 4, 'x': HX0 - 16, 'y': HY0 - 64, 'w': HX1 - HX0 + 32,
-                    'h': HY1 - HY0 + 80, 'bar': [HX0, HY0, HX1, HY1], 'toggle': 'vetroHv', 'conn': 2})
+    # --- the HV battery ("HV battery gauge", plug-in hybrids): a vertical bar in its own housing left of the left pod, the
+    # charge over it, the electric range under it (learned from this car's electric driving: hud.js _evLearn)
+    HX0, HX1, HY0, HY1 = 74, 96, 330, 568
     HC = (HX0 + HX1) / 2
-    text('hv_l', HC, HY0 - 46, 50, 'HV', 'gi_lab', 'dim', toggle='vetroHv', rate=60000)
-    text('hv_v', HC + 6, HY0 - 22, 44, '{{hvSoc}}', 'gi_range', 'fg', 'right', toggle='vetroHv')
-    text('hv_u', HC + 8, HY0 - 21, 16, '%', 'gi_unit', 'dim', 'left', toggle='vetroHv', rate=60000)
+    widgets.append({'id': 'hv', 'type': 'gihv', 'class': 'content', 'z': 4, 'x': int(HC - 50), 'y': HY0 - 64, 'w': 100,
+                    'h': HY1 - HY0 + 64 + 76, 'bar': [HX0, HY0, HX1, HY1], 'toggle': 'vetroHv', 'conn': 2})
+    pw = adv('gi_unit', '%')
+    text('hv_l', HC, HY0 - 46, 60, 'HV', 'gi_lab', 'dim', toggle='vetroHv', rate=60000)
+    text('hv_v', HC + 13 - pw / 2, HY0 - 22, 54, '{{hvSoc}}', 'gi_info', 'fg', 'right', toggle='vetroHv')
+    text('hv_u', HC + 15 - pw / 2, HY0 - 21, 16, '%', 'gi_unit', 'dim', 'left', toggle='vetroHv', rate=60000)
+    text('ev_l', HC, HY1 + 22, 60, 'EV', 'gi_lab', 'dim', toggle='vetroHv', rate=60000)
+    uw2 = adv('gi_unit', 'm') + adv('gi_unit', 'i')
+    text('ev_v', HC + 13 - uw2 / 2, HY1 + 47, 54, '{{evRange}}', 'gi_info', 'fg', 'right', toggle='vetroHv')
+    text('ev_u', HC + 16 - uw2 / 2, HY1 + 48, 26, '{{u:distLc}}', 'gi_unit', 'dim', 'left', toggle='vetroHv')
 
     # --- the strip: covered, nothing in it; BMW's gear and programme block left clear
     widgets += [
@@ -184,7 +190,7 @@ def build(fonts):
         if w['type'] == 'text' and 'rate' not in w and not w.get('own'):
             toks = [t.split('}}')[0] for t in w['text'].split('{{')[1:]]
             if any(t in ('oil', 'intake', 'oilP', 'coolant', 'mode', 'range', 'mediaTitle', 'mediaArtist', 'mediaElapsed',
-                         'mediaLeft', 'pullPeak', 'pullPeakLabel', 'progAM', 'hvSoc') or t.startswith('tyre') for t in toks):
+                         'mediaLeft', 'pullPeak', 'pullPeakLabel', 'progAM', 'hvSoc', 'evRange') or t.startswith('tyre') for t in toks):
                 continue
             w['rate'] = 2000 if all(t.startswith('u:') for t in toks) else 1000
     return {
