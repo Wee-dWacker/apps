@@ -70,7 +70,7 @@ mgu.run({
                 leftTop: ['apex', 'circuit', 'aero'], leftBottom: ['apex', 'circuit', 'aero'],
                 circuitColor: ['circuit'], circuitMap: ['circuit'], gialloFace: ['giallo'], gialloRight: ['giallo'], gialloBg: ['giallo'], vetroDial: ['vetro'], vetroRev: ['vetro'], vetroRight: ['vetro'], vetroBright: ['vetro'], vetroHv: ['vetro', 'hexa'], vetroPeak: ['vetro', 'aero'], aeroBackdrop: ['aero'], apexBackdrop: ['apex'], gearStyle: ['apex', 'veloce'], tachSpeed: ['apex'], dialGlow: ['apex'], leftStyle: ['apex'],
                 gaugeFill: ['apex'], rightPanel: ['apex'], cameraNotch: ['apex', 'circuit', 'vetro'], vetroCamTach: ['apex', 'circuit', 'vetro'],
-                clock: ['apex', 'veloce', 'aero'], timeZone: ['apex', 'veloce', 'aero'],   // the themes with their own clock in the strip
+                clock: ['apex', 'veloce', 'aero', 'giallo'], timeZone: ['apex', 'veloce', 'aero', 'giallo'],   // the themes with their own clock
             },   // no theme here has shift lights: Alerts shows the warnings alone
             settings: ['units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'showBoost', 'shiftLight', 'redline', 'shiftBefore', 'coldGuard', 'nightDim', 'backdrops', 'circuitColor', 'circuitMap', 'gialloFace', 'gialloRight', 'gialloBg', 'vetroDial', 'vetroRev', 'vetroRight', 'vetroBright', 'vetroPeak', 'vetroHv', 'aeroBackdrop', 'apexBackdrop', 'tachResponse', 'gearStyle', 'gearSource', 'tachSpeed', 'readingsCheck', 'dialGlow', 'leftStyle', 'leftTop', 'leftBottom', 'gaugeFill', 'rightPanel', 'cameraNotch', 'vetroCamTach', 'keepStrip', 'holiday', 'demo'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)

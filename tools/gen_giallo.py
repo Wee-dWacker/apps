@@ -114,8 +114,10 @@ def build(fonts):
     text('gear', CX, CY + 0.49 * RF, 70, '{{gearnum}}', 'gi_gear', 'fg', rate=FAST)
     text('am', CX + 30, CY + 0.49 * RF - 17, 24, '{{progAM}}', 'gi_am', 'accent', 'left')
     text('clock', CX + 14, CY + 0.80 * RF, 130, '{{time}} {{ampm}}', 'gi_info', 'fg', 'right')
-    text('ambient', CX + 30, CY + 0.80 * RF, 50, '{{ambientN}}', 'gi_info', 'fg', 'left')
-    text('ambient_u', CX + 30 + 3 * adv('gi_info', '0') + 2, CY + 0.80 * RF + 1, 30, '{{u:temp}}', 'gi_unit', 'dim', 'left')
+    # the outside temperature right-aligned, its unit right after it (a third digit or a minus grows to the left)
+    TX = CX + 30 + 2 * adv('gi_info', '0')
+    text('ambient', TX, CY + 0.80 * RF, 60, '{{ambientN}}', 'gi_info', 'fg', 'right')
+    text('ambient_u', TX + 3, CY + 0.80 * RF + 1, 30, '{{u:temp}}', 'gi_unit', 'dim', 'left')
 
     # --- the right pod: its header, then the gauges or the tyres; the fuel
     text('r_head_g', HXR, PY - 178, 260, 'GAUGES', 'gi_hdr', 'head', toggle='!gialloRight=tires', rate=60000)
