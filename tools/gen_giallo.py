@@ -83,7 +83,13 @@ def build(fonts):
         {'signal': 'oilP', 'min': 0, 'max': 6.205, 'red': 1},
     ]
     left_c = CX - PDX
+    # "Left side: Full" (gialloLeft): the whole left of the hood one panel, now playing laid out round MX, the map in it
+    MX, FT = 400, 230
+    FTY, FPY = 178, 530
+    base_full = {'id': 'base_full', 'type': 'gibase', 'class': 'content', 'z': 0, 'x': 0, 'y': 0, 'w': W, 'h': H, 'conn': 0,
+                 'toggle': 'gialloLeft=full', 'leftFull': True}
     widgets.append({'id': 'base', 'type': 'gibase', 'class': 'content', 'z': 0, 'x': 0, 'y': 0, 'w': W, 'h': H, 'conn': 0,
+                    'toggle': '!gialloLeft=full',
                     'geo': [CX, CY, RF, HO], 'pod': [PDX, PY, PR, PW], 'hdr': [round(HXR, 1), round(HXL, 1)],
                     'rows': [round(RX0, 1), round(RX1, 1), rows_y[0] + 26, 74], 'bars': bars,
                     'fuel': [round(BX0, 1), round(BX1, 1), FY], 'fuelL': [round(f0, 1), round(f1 + 6, 1)],
@@ -92,6 +98,13 @@ def build(fonts):
                     # Waze's map in the left pod ("Show Waze map inside the theme"): its face's square; the car's arrow in the
                     # middle of the part in view (Waze draws its arrow low in its picture)
                     'hole': [left_c - PF, PY - PF, 2 * PF, 2 * PF], 'holeWhen': 'mapUp', 'holeInset': 0, 'holeAim': [0.42, 0.42]})
+    for k, v in widgets[-1].items():
+        if k not in base_full and k not in ('toggle', 'tile', 'prog', 'hole', 'holeAim'):
+            base_full[k] = v
+    # the map: the left half (the hood covers its right end), the car's arrow in the middle of the part in view
+    base_full.update({'tile': [MX - FT / 2, FTY, FT], 'prog': [MX - 190, MX + 190, FPY], 'hole': [0, 0, CX, H],
+                      'holeWhen': 'mapUp', 'holeInset': 0, 'holeAim': [0.36, 0.5]})
+    widgets.append(base_full)
     widgets.append({'id': 'face', 'type': 'giface', 'class': 'content', 'z': 1, 'x': CX - RF - 2, 'y': CY - RF - 2,
                     'w': 2 * RF + 4, 'h': 2 * RF + 4, 'conn': 0, 'tach': [CX, CY, RF, START, SWEEP, K]})
     widgets.append({'id': 'needle', 'type': 'gineedle', 'class': 'content', 'z': 6, 'x': CX - 230, 'y': CY - 230, 'w': 460,
@@ -104,8 +117,9 @@ def build(fonts):
         a = math.radians(START + SWEEP * k / K)
         x, y = CX + nr * math.sin(a), CY - nr * math.cos(a)
         for face, (lo_c, hi_c) in FACES.items():
+            # white once the needle has passed it (the band behind the needle is dark)
             text('n%d_%s' % (k, face), x, y, 56, str(k), 'gi_num', hi_c if k >= 7 else lo_c, 'center',
-                 toggle='gialloFace=' + face, rate=60000)
+                 toggle='gialloFace=' + face, rate=FAST, litBand=[k * 1000, 99999], litColor='numWhite')
     # --- the middle: RPM x1000, the drive mode, the speed (two-tone gold), its unit, the gear (A / M by it), the clock line
     text('rpm_u', CX, CY - 67, 140, 'RPM x1000', 'gi_rpm', 'dim', rate=60000)
     text('mode', CX, CY - 45, 260, '{{mode}}', 'gi_mode', 'accent')
@@ -146,7 +160,7 @@ def build(fonts):
     text('range', f1 - uw - 5, FY, 80, '{{range}}', 'gi_range', 'fg', 'right')
 
     # --- the left pod: now playing (while the map is off)
-    NM = '!mapUp'
+    NM = '!gialloLeft=full&!mapUp'
     text('l_head', HXL, PY - 178, 260, 'NOW PLAYING', 'gi_hdr', 'head', toggle=NM, rate=60000)
     widgets.append({'id': 'note', 'type': 'icon', 'icon': 'note', 'z': 5, 'x': int(round(HXL - 32)), 'y': TY + 43, 'w': 64, 'h': 64,
                     'color': 'accent', 'toggle': NM})
@@ -170,6 +184,17 @@ def build(fonts):
     uw2 = adv('gi_unit', 'm') + adv('gi_unit', 'i')
     text('ev_v', HC + 13 - uw2 / 2, HY1 + 47, 54, '{{evRange}}', 'gi_info', 'fg', 'right', toggle='vetroHv')
     text('ev_u', HC + 16 - uw2 / 2, HY1 + 48, 26, '{{u:distLc}}', 'gi_unit', 'dim', 'left', toggle='vetroHv')
+
+    # --- the left side, Full: now playing over the whole left (while the map is off)
+    FM = 'gialloLeft=full&!mapUp'
+    text('lf_head', MX, FTY - 58, 300, 'NOW PLAYING', 'gi_hdr', 'head', toggle=FM, rate=60000)
+    widgets.append({'id': 'lf_note', 'type': 'icon', 'icon': 'note', 'z': 5, 'x': MX - 48, 'y': FTY + FT // 2 - 48, 'w': 96, 'h': 96,
+                    'color': 'accent', 'toggle': FM})
+    text('lf_song', MX, FTY + FT + 40, 400, '{{mediaTitle}}', 'gi_title', 'fg', toggle=FM, ellipsis=True)
+    text('lf_artist', MX, FTY + FT + 74, 400, '{{mediaArtist}}', 'gi_artist', 'dim', toggle=FM, ellipsis=True)
+    text('lf_idle', MX, FTY + FT + 52, 400, 'NOTHING PLAYING', 'gi_lab', 'dim', toggle=FM, showWhen='!media', rate=1000)
+    text('lf_el', MX - 190, FPY + 22, 60, '{{mediaElapsed}}', 'gi_time', 'faint', 'left', toggle=FM)
+    text('lf_left', MX + 190, FPY + 22, 70, '{{mediaLeft}}', 'gi_time', 'faint', 'right', toggle=FM)
 
     # --- the strip: covered, nothing in it; BMW's gear and programme block left clear
     widgets += [

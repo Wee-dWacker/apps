@@ -391,7 +391,7 @@ function cachedText(w, h, s, o) {
 }
 // settings that always rebuild (they pick another layout, change the theme's colours or what is placed where); every
 // other setting first tries _softSwitch, which swaps text in the layers already on the cluster
-const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'mapInTheme', 'circuitMap', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroCamTach', 'showBoost', 'vetroHv', 'gialloRight', 'gialloFace'];
+const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'mapInTheme', 'circuitMap', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroCamTach', 'showBoost', 'vetroHv', 'gialloRight', 'gialloFace', 'gialloLeft'];
 // (0.17.4: "Leave BMW's bottom strip clear" is gone. Since 0.17.0 every cluster theme ends above BMW's strip anyway;
 // its squeeze to 662 / 720 only lifted the theme off the bottoms of BMW's own gauges, car photo Nov 14 2026.)
 // settings that only change what a text shows (the next tick paints it), no rebuild
@@ -2702,7 +2702,7 @@ class HudApp {
             c.uniform(ref, 'u_pod', w.pod);
             c.uniform(ref, 'u_face', F.face);
             c.uniform(ref, 'u_shift', [0, 0]);
-            c.uniform(ref, 'u_panel', [this.setting('gialloRight') === 'tires' ? 0 : 1, 0, w.hdr[0], w.hdr[1]]);
+            c.uniform(ref, 'u_panel', [this.setting('gialloRight') === 'tires' ? 0 : 1, w.leftFull ? 1 : 0, w.hdr[0], w.hdr[1]]);
             c.uniform(ref, 'u_rows', w.rows);
             c.uniform(ref, 'u_barV', [0, 0, 0, 0]);
             c.uniform(ref, 'u_barR', this._gialloBars(w).map((b) => (b && isNum(b.red) ? b.red : 1)));

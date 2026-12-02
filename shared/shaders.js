@@ -3291,7 +3291,7 @@ uniform vec4 u_pod;     // the pods: their centres' x from the tach's, y, outer 
 uniform float u_bg;     // 0 plain, 1 spotlight, 2 spotlight on carbon
 uniform vec3 u_face;    // the face's colour (its light on the hood and the pods)
 uniform vec2 u_shift;   // the shift light: count 0..1, flash 0 / 1
-uniform vec4 u_panel;   // right: 0 tyres, 1 gauges; 0; the right header's middle x, the left's
+uniform vec4 u_panel;   // right: 0 tyres, 1 gauges; left: 0 the pod, 1 the whole left side; the right header's middle x, the left's
 uniform vec4 u_rows;    // the gauge bars: left x, right x, the first bar's y, the step between them
 uniform vec4 u_barV;    // the four bars' values 0..1
 uniform vec4 u_barR;    // where each turns red 0..1 (1: never)
@@ -3340,6 +3340,7 @@ void main() {
     // --- the pods
     for (int i = 0; i < 2; i++) {
         bool right = i == 1;
+        if (!right && u_panel.y > 0.5) continue;
         vec2 q = p - vec2(C.x + (right ? PDX : -PDX), PY);
         float rp = length(q);
         if (rp > PR + 30.0) continue;
@@ -3431,6 +3432,31 @@ void main() {
         }
         c = f;
     }
+    // --- "Left side: Full": everything left of the hood is one panel (the map, or now playing: its header and foot lines,
+    // the art tile and the progress), shadowed along the hood with a fine light edge
+    if (u_panel.y > 0.5 && p.x < C.x && d2 > RR + 8.0) {
+        float e = d2 - RR - 8.0, sh = 1.0 - 0.8 * exp(-e / 22.0);
+        vec3 f = vec3(0.063, 0.063, 0.071) * (1.0 - 0.35 * p.y / 660.0);
+        if (mapOn) { ma = clamp(e / 2.0, 0.0, 1.0); vis = sh; f = vec3(0.04); }
+        else {
+            float lx = step(u_prog.x - 40.0, p.x) * step(p.x, u_prog.y + 40.0);
+            f = put(f, GOLD, (cov(abs(p.y - u_tile.y + 32.0) - 1.0) + cov(abs(p.y - u_prog.z - 50.0) - 1.0)) * lx);
+            float td = rbox(p, u_tile.xy + u_tile.z * 0.5, vec2(u_tile.z * 0.5), 14.0);
+            f *= 1.0 - 0.5 * clamp(1.0 - rbox(p - vec2(0.0, 8.0), u_tile.xy + u_tile.z * 0.5, vec2(u_tile.z * 0.5), 14.0) / 16.0, 0.0, 1.0) * step(0.0, td);
+            f = put(f, vec3(0.102, 0.102, 0.114) + vec3(0.063) * clamp(1.0 - (p.y - u_tile.y) / u_tile.z, 0.0, 1.0), cov(td));
+            f = put(f, vec3(0.275, 0.275, 0.3), cov(abs(td) - 0.6));
+            if (u_prog.w >= 0.0) {
+                float px = u_prog.x + (u_prog.y - u_prog.x) * u_prog.w;
+                float pd = rbox(p, vec2((u_prog.x + u_prog.y) * 0.5, u_prog.z), vec2((u_prog.y - u_prog.x) * 0.5, 3.0), 3.0);
+                f = put(f, p.x <= px ? GOLD : vec3(0.157, 0.157, 0.173), cov(pd));
+                float hd = length(p - vec2(px, u_prog.z));
+                f += vec3(1.0, 0.78, 0.24) * exp(-hd / 6.0) * 0.6;
+                f = put(f, vec3(1.0, 0.886, 0.47), cov(hd - 5.5));
+            }
+            f *= sh;
+        }
+        c = put(f, vec3(0.5, 0.5, 0.53) * (0.4 + 0.6 * upc), cov(abs(e) - 0.6) * 0.6);
+    }
     // --- the tach's hood: its shadow round it, a flat rim, the wall inside lit by the face (orange-red while flashing)
     c *= 1.0 - 0.7 * clamp(1.0 - (d2 - RR) / 26.0, 0.0, 1.0) * step(RR, d2);
     if (d2 <= RR && d > RF) {
@@ -3458,7 +3484,8 @@ void main() {
 
 const GIFACE = `// The Giallo theme's rev counter face (GLSL ES 1.00), layout made by tools/gen_giallo.py: black, a graphite tick ring
 // (thin white ticks every 100 rpm, a silver bar each thousand, a red band past 7), a band in the face's colour (u_face:
-// yellow, red, silver or gunmetal) over the scale only, backlit, its high end striped toward the zone's colour; a black
+// yellow, red, silver or gunmetal) over the scale only, backlit, its high end striped toward the zone's colour, a
+// see-through black behind the needle (its numbers white there: litBand in tools/gen_giallo.py); a black
 // centre, the gear's lit band, the clock's panel at the foot; the hood's shadow, a glass sheen. The shift light brightens
 // the red band, then lights the whole ring red. Transparent outside the face (the hood is the backdrop's).
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -3491,6 +3518,8 @@ void main() {
     vec3 yc = min(u_face * (0.88 + 0.16 * sin(clamp((d - RY0) / (RY1 - RY0), 0.0, 1.0) * 3.14159)), vec3(1.0)) * (0.985 + 0.015 * cos((d - RY0) * 1.2566));
     float zk = clamp((f * u_ang.z - 6.7) / 0.9, 0.0, 1.0) * step(0.0, q.x) * (0.35 + 0.45 * (0.5 + 0.5 * cos((d - RY0) * 0.8976)));
     yc = yc * (1.0 - zk) + u_zone * zk;
+    // behind the needle the band goes a see-through black: the face's colour only a dim tint through it
+    if ((a12 - u_ang.x) / u_ang.y <= u_tach.w) yc = yc * 0.2 + vec3(0.012);
     c = put(c, yc, cov(max(max(RY0 - d, d - RY1), (abs(a12) - 139.0) * 0.01745 * d)));
     // the centre: lighter at its top, an inner shadow, a grey rim
     if (d < RY0 - 1.0 && q.y < 0.42 * RF) c = (vec3(0.035, 0.035, 0.039) + vec3(0.063, 0.063, 0.07) * pow(clamp(-q.y / RY0, 0.0, 1.0), 1.4)) * (1.0 - 0.7 * exp(-max(RY0 - d, 0.0) / 9.0));
@@ -3536,7 +3565,7 @@ void main() {
 `;
 
 const GINEEDLE = `// The Giallo theme's needle on a layer of its own over the numbers (GLSL ES 1.00): from the centre's edge across the band to
-// its outer edge, widening, a bright core, its soft shadow on the face; the rest see-through.
+// its outer edge, widening, a bright core; the rest see-through.
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -3555,9 +3584,7 @@ void main() {
     float r0 = u_tach.z * 0.528 - 2.0, r1 = u_tach.z * 0.86 - 0.5;
     float al = dot(q, un), pe = abs(dot(q, nn));
     float w = 2.6 + 1.4 * clamp((al - r0) / (r1 - r0), 0.0, 1.0);
-    vec2 qs = q - vec2(4.0, 6.0);
-    float als = dot(qs, un);
-    vec4 o = vec4(0.0, 0.0, 0.0, clamp(1.0 - (abs(dot(qs, nn)) - w) / 4.0, 0.0, 1.0) * step(r0, als) * step(als, r1) * 0.5);
+    vec4 o = vec4(0.0);
     float seg = step(r0, al) * step(al, r1);
     o = mix(o, vec4(u_col, 1.0), cov(pe - w) * seg);
     o.rgb = mix(o.rgb, vec3(1.0, 0.84, 0.75), cov(pe - 0.8) * seg * 0.7);

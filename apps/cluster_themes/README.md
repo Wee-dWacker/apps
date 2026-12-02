@@ -83,6 +83,8 @@ A hooded rev counter between two round pods, its face lit through like the class
 - **Middle:** RPM x1000, the drive mode, the speed in gold, its unit; the gear (A / M beside it) on a lit band; the clock and the outside temperature in the panel at the foot (the car doesn't report its odometer to apps).
 - **Right pod** ("Right panel", Gauges by default): boost (with the pull's peak), oil temperature, coolant and oil pressure with slim bars, or the tyres: pressures and temperatures round the car, each wheel green, or red under 30 psi. The fuel and range at its foot.
 - **Left pod:** now playing (the song, the artist, its progress), or Waze's map with "Show Waze map inside the theme" on. Album art isn't shown yet: a music tile stands in for it.
+- **Left side** ("Left side", Round panel by default): Full left side drops the left pod and uses everything left of the tach for the map or now playing (a bigger cover tile, the song and its progress); the HV gauge stays over it.
+- **Behind the needle:** the band goes a see-through black with the face's colour showing through, and the numbers the needle has passed turn white.
 - **HV battery** (the "HV battery gauge" setting, plug-in hybrids): a vertical bar left of the left pod with the battery's charge (gold, amber under 20 %, red under 10 %), and the electric range under it. The range is the charge times what this car has used per % on electric power, learned as you drive (about 50 km / 31 mi on a full charge until it has learned).
 - **Background** ("Background", Carbon by default): carbon under a spotlight, the spotlight alone, or plain.
 

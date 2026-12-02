@@ -14,6 +14,7 @@
       "w": 1920,
       "h": 660,
       "conn": 0,
+      "toggle": "!gialloLeft=full",
       "geo": [
         960,
         362,
@@ -106,6 +107,109 @@
       ]
     },
     {
+      "id": "base_full",
+      "type": "gibase",
+      "class": "content",
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 660,
+      "conn": 0,
+      "toggle": "gialloLeft=full",
+      "leftFull": true,
+      "geo": [
+        960,
+        362,
+        265,
+        32
+      ],
+      "pod": [
+        503,
+        366,
+        292,
+        28
+      ],
+      "hdr": [
+        1466.0,
+        454.0
+      ],
+      "rows": [
+        1323.0,
+        1627.0,
+        274,
+        74
+      ],
+      "bars": [
+        {
+          "signal": "boost",
+          "min": 0,
+          "max": 2.758,
+          "red": 0.8,
+          "alt": "intake",
+          "altMin": 0,
+          "altMax": 100,
+          "altRed": 0.6,
+          "altWhen": "showBoost"
+        },
+        {
+          "signal": "oil",
+          "min": 50,
+          "max": 150,
+          "red": 0.85
+        },
+        {
+          "signal": "coolant",
+          "min": 40,
+          "max": 130,
+          "red": 0.86
+        },
+        {
+          "signal": "oilP",
+          "min": 0,
+          "max": 6.205,
+          "red": 1
+        }
+      ],
+      "fuel": [
+        1354.7,
+        1511.3,
+        560
+      ],
+      "fuelL": [
+        1322.7,
+        1609.3
+      ],
+      "car": [
+        1486.4,
+        370,
+        47,
+        62
+      ],
+      "holeWhen": "mapUp",
+      "holeInset": 0,
+      "tile": [
+        285.0,
+        178,
+        230
+      ],
+      "prog": [
+        210,
+        590,
+        530
+      ],
+      "hole": [
+        0,
+        0,
+        960,
+        660
+      ],
+      "holeAim": [
+        0.36,
+        0.5
+      ]
+    },
+    {
       "id": "face",
       "type": "giface",
       "class": "content",
@@ -156,7 +260,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        0,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n0_red",
@@ -171,7 +280,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        0,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n0_silver",
@@ -186,7 +300,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        0,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n0_dark",
@@ -201,7 +320,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        0,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n1_yellow",
@@ -216,7 +340,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        1000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n1_red",
@@ -231,7 +360,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        1000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n1_silver",
@@ -246,7 +380,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        1000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n1_dark",
@@ -261,7 +400,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        1000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n2_yellow",
@@ -276,7 +420,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        2000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n2_red",
@@ -291,7 +440,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        2000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n2_silver",
@@ -306,7 +460,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        2000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n2_dark",
@@ -321,7 +480,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        2000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n3_yellow",
@@ -336,7 +500,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        3000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n3_red",
@@ -351,7 +520,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        3000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n3_silver",
@@ -366,7 +540,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        3000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n3_dark",
@@ -381,7 +560,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        3000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n4_yellow",
@@ -396,7 +580,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        4000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n4_red",
@@ -411,7 +600,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        4000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n4_silver",
@@ -426,7 +620,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        4000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n4_dark",
@@ -441,7 +640,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        4000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n5_yellow",
@@ -456,7 +660,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        5000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n5_red",
@@ -471,7 +680,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        5000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n5_silver",
@@ -486,7 +700,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        5000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n5_dark",
@@ -501,7 +720,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        5000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n6_yellow",
@@ -516,7 +740,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        6000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n6_red",
@@ -531,7 +760,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        6000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n6_silver",
@@ -546,7 +780,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        6000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n6_dark",
@@ -561,7 +800,12 @@
       "color": "numWhite",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        6000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n7_yellow",
@@ -576,7 +820,12 @@
       "color": "numRed",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        7000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n7_red",
@@ -591,7 +840,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        7000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n7_silver",
@@ -606,7 +860,12 @@
       "color": "numRedB",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        7000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n7_dark",
@@ -621,7 +880,12 @@
       "color": "numRedB",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        7000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n8_yellow",
@@ -636,7 +900,12 @@
       "color": "numRed",
       "align": "center",
       "toggle": "gialloFace=yellow",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        8000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n8_red",
@@ -651,7 +920,12 @@
       "color": "ink",
       "align": "center",
       "toggle": "gialloFace=red",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        8000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n8_silver",
@@ -666,7 +940,12 @@
       "color": "numRedB",
       "align": "center",
       "toggle": "gialloFace=silver",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        8000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "n8_dark",
@@ -681,7 +960,12 @@
       "color": "numRedB",
       "align": "center",
       "toggle": "gialloFace=dark",
-      "rate": 60000
+      "rate": 45,
+      "litBand": [
+        8000,
+        99999
+      ],
+      "litColor": "numWhite"
     },
     {
       "id": "rpm_u",
@@ -1277,7 +1561,7 @@
       "font": "gi_hdr",
       "color": "head",
       "align": "center",
-      "toggle": "!mapUp",
+      "toggle": "!gialloLeft=full&!mapUp",
       "rate": 60000,
       "conn": 2
     },
@@ -1291,7 +1575,7 @@
       "w": 64,
       "h": 64,
       "color": "accent",
-      "toggle": "!mapUp",
+      "toggle": "!gialloLeft=full&!mapUp",
       "conn": 2
     },
     {
@@ -1306,7 +1590,7 @@
       "font": "gi_title",
       "color": "fg",
       "align": "center",
-      "toggle": "!mapUp",
+      "toggle": "!gialloLeft=full&!mapUp",
       "ellipsis": true,
       "conn": 2
     },
@@ -1322,7 +1606,7 @@
       "font": "gi_artist",
       "color": "dim",
       "align": "center",
-      "toggle": "!mapUp",
+      "toggle": "!gialloLeft=full&!mapUp",
       "ellipsis": true,
       "conn": 2
     },
@@ -1338,7 +1622,7 @@
       "font": "gi_lab",
       "color": "dim",
       "align": "center",
-      "toggle": "!mapUp",
+      "toggle": "!gialloLeft=full&!mapUp",
       "showWhen": "!media",
       "rate": 1000,
       "conn": 2
@@ -1355,7 +1639,7 @@
       "font": "gi_time",
       "color": "faint",
       "align": "left",
-      "toggle": "!mapUp",
+      "toggle": "!gialloLeft=full&!mapUp",
       "conn": 2
     },
     {
@@ -1370,7 +1654,7 @@
       "font": "gi_time",
       "color": "faint",
       "align": "right",
-      "toggle": "!mapUp",
+      "toggle": "!gialloLeft=full&!mapUp",
       "conn": 2
     },
     {
@@ -1484,6 +1768,114 @@
       "toggle": "vetroHv",
       "conn": 2,
       "rate": 2000
+    },
+    {
+      "id": "lf_head",
+      "type": "text",
+      "z": 5,
+      "x": 250,
+      "y": 110,
+      "w": 300,
+      "h": 19,
+      "text": "NOW PLAYING",
+      "font": "gi_hdr",
+      "color": "head",
+      "align": "center",
+      "toggle": "gialloLeft=full&!mapUp",
+      "rate": 60000,
+      "conn": 2
+    },
+    {
+      "id": "lf_note",
+      "type": "icon",
+      "icon": "note",
+      "z": 5,
+      "x": 352,
+      "y": 245,
+      "w": 96,
+      "h": 96,
+      "color": "accent",
+      "toggle": "gialloLeft=full&!mapUp",
+      "conn": 2
+    },
+    {
+      "id": "lf_song",
+      "type": "text",
+      "z": 5,
+      "x": 200,
+      "y": 430,
+      "w": 400,
+      "h": 35,
+      "text": "{{mediaTitle}}",
+      "font": "gi_title",
+      "color": "fg",
+      "align": "center",
+      "toggle": "gialloLeft=full&!mapUp",
+      "ellipsis": true,
+      "conn": 2
+    },
+    {
+      "id": "lf_artist",
+      "type": "text",
+      "z": 5,
+      "x": 200,
+      "y": 470,
+      "w": 400,
+      "h": 25,
+      "text": "{{mediaArtist}}",
+      "font": "gi_artist",
+      "color": "dim",
+      "align": "center",
+      "toggle": "gialloLeft=full&!mapUp",
+      "ellipsis": true,
+      "conn": 2
+    },
+    {
+      "id": "lf_idle",
+      "type": "text",
+      "z": 5,
+      "x": 200,
+      "y": 452,
+      "w": 400,
+      "h": 17,
+      "text": "NOTHING PLAYING",
+      "font": "gi_lab",
+      "color": "dim",
+      "align": "center",
+      "toggle": "gialloLeft=full&!mapUp",
+      "showWhen": "!media",
+      "rate": 1000,
+      "conn": 2
+    },
+    {
+      "id": "lf_el",
+      "type": "text",
+      "z": 5,
+      "x": 210,
+      "y": 546,
+      "w": 60,
+      "h": 13,
+      "text": "{{mediaElapsed}}",
+      "font": "gi_time",
+      "color": "faint",
+      "align": "left",
+      "toggle": "gialloLeft=full&!mapUp",
+      "conn": 2
+    },
+    {
+      "id": "lf_left",
+      "type": "text",
+      "z": 5,
+      "x": 520,
+      "y": 546,
+      "w": 70,
+      "h": 13,
+      "text": "{{mediaLeft}}",
+      "font": "gi_time",
+      "color": "faint",
+      "align": "right",
+      "toggle": "gialloLeft=full&!mapUp",
+      "conn": 2
     },
     {
       "id": "strip_cover_l",
