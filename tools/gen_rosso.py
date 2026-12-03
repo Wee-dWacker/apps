@@ -46,7 +46,7 @@ def build(fonts):
         {'signal': 'oilP', 'min': 0, 'max': 6.205},
         {'signal': 'intake', 'min': 0, 'max': 100},
     ]
-    RX0, RX1, RY0, RSTEP = 1396, 1726, 208, 92          # the right panel's rows: labels at RY0 + k RSTEP, bars 32 below
+    RX0, RX1, RY0, RSTEP = 1396, 1726, 224, 92          # the right panel's rows: labels at RY0 + k RSTEP, bars 32 below
     LX0, LX1 = 160, 560                                  # the left panel's block
     LDY = 12                                             # its drop: centred up and down in the panel
     widgets.append({'id': 'base', 'type': 'robase', 'class': 'content', 'z': 0, 'x': 0, 'y': 0, 'w': W, 'h': H, 'conn': 0,
@@ -92,10 +92,10 @@ def build(fonts):
         text('g_%s_l' % key, RX0, y, 200, lab, 'ro_lab', 'dim', 'left', toggle=tg, rate=60000)
         text('g_%s_v' % key, RX1 - 38, y - 4, 130, val, 'ro_val', 'fg', 'right', toggle=tg, rate=FAST if key == 'boost' else None)
         text('g_%s_u' % key, RX1 - 32, y, 40, unit, 'ro_unit', 'dim', 'left', toggle=tg)
-    text('range_l', RX0, 570, 80, 'RANGE', 'ro_lab', 'dim', 'left', rate=60000)
-    text('range', RX0 + 160, 568, 90, '{{range}}', 'ro_big', 'fg', 'right')
-    text('range_u', RX0 + 166, 570, 30, '{{u:distLc}}', 'ro_unit', 'dim', 'left')
-    text('clock', RX1, 568, 140, '{{time}} {{ampm}}', 'ro_big', 'fg', 'right')
+    text('range_l', RX0, 586, 80, 'RANGE', 'ro_lab', 'dim', 'left', rate=60000)
+    text('range', RX0 + 160, 584, 90, '{{range}}', 'ro_big', 'fg', 'right')
+    text('range_u', RX0 + 166, 586, 30, '{{u:distLc}}', 'ro_unit', 'dim', 'left')
+    text('clock', RX1, 584, 140, '{{time}} {{ampm}}', 'ro_big', 'fg', 'right')
 
     # --- the strip: covered, nothing in it; BMW's gear and programme block left clear
     widgets += [
