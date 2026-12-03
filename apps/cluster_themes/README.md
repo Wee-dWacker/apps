@@ -75,6 +75,18 @@ A wide glass rev arc over a floor of raised hex tiles lit cyan, after a concept 
 
 All the type is Saira Italic. The layout is made by `tools/gen_hexa.py`; the floor and panels are one shader (hfloor), the arc another (hdash), each well under the size that reset the cluster.
 
+### Viaggio
+
+Waze's map over the whole cluster, with a small rev counter at the left (Dec 3 2026). Turn on "Show Waze map inside the theme" for the map.
+
+- **Map:** the whole panel, the car's arrow a little below the middle, darker toward the edges so the gauges read over it (a step darker at night).
+- **Rev counter:** in a smoked glass housing with a lit edge; the band in the "Tach colour (Viaggio)" setting's colour: Yellow (default), White, Silver, Red or Black, warmer and dimmer at night with night colours on. The speed and the gear (A / M beside it) inside it.
+- **Turn card** (top right): the next turn's arrow, distance, street or lanes, and the turn after, while a route sends turns: Apple Maps over CarPlay (and BMW's own navigation). Waze over CarPlay sends the car no turns, so with Waze guiding there's no card. Its edge lights in the face's colour within 500 ft of the turn. The "navDirections" rules (no turn older than 3 s, never a guessed arrow) are Redline's.
+- **Gauges** (bottom right, a glass bar): boost (intake with Show boost off), oil, coolant, range.
+- **Without the map:** a dark backdrop, the speed big in the middle with the clock and the outside temperature under it, the gear big in the rev counter.
+
+The layout is made by `tools/gen_viaggio.py`; the backdrop and the rev counter are two shaders (vibase, vitach), the turn picture is the "nav" widget.
+
 ### Rosso
 
 A round rev counter with the gear in its middle, between two lens-shaped panels on red carbon (Dec 2 2026).

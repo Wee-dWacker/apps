@@ -194,6 +194,20 @@ CLUSTER_FONTS = [
     ('gi_title', 'BarlowSemiCondensed-SemiBold.ttf', 30, ''.join(chr(i) for i in range(32, 127))),
     ('gi_artist', 'Barlow-Medium.ttf', 21, ''.join(chr(i) for i in range(32, 127))),
     ('gi_time', 'Michroma-Regular.ttf', 12, DIGITS + ':-'),
+    # Viaggio (tools/gen_viaggio.py): Michroma, Barlow for small print
+    ('vi_num', 'Michroma-Regular.ttf', 22, DIGITS, 0),
+    ('vi_spd', 'Michroma-Regular.ttf', 44, DIGITS + '-', 0),
+    ('vi_mph', 'Barlow-Medium.ttf', 15, LOWER + '/'),
+    ('vi_mode', 'Michroma-Regular.ttf', 10, UPPER + ' +'),
+    ('vi_gear', 'Michroma-Regular.ttf', 34, DIGITS + 'PRNDSM-', 0),
+    ('vi_am', 'Michroma-Regular.ttf', 12, 'AM', 0),
+    ('vi_gearB', 'Michroma-Regular.ttf', 64, DIGITS + 'PRNDSM-', 0),
+    ('vi_lab', 'Michroma-Regular.ttf', 10, UPPER + ' ', 0),
+    ('vi_val', 'Michroma-Regular.ttf', 20, DIGITS + '.-', 0),
+    ('vi_unit', 'Barlow-Medium.ttf', 14, LOWER + UPPER + '\u00b0/%'),
+    ('vi_big', 'Michroma-Regular.ttf', 150, DIGITS + '-', 0),
+    ('vi_bigu', 'Michroma-Regular.ttf', 18, UPPER + '/', 0),
+    ('vi_info', 'Barlow-Medium.ttf', 20, DIGITS + ':- APM\u00b7\u00b0FC'),
     # Rosso (tools/gen_rosso.py): Saira Italic, bold for the numbers, the gear and the speed (SIL OFL)
     ('ro_num', 'Saira-Italic[wdth,wght].ttf', 30, DIGITS, 0, [700, 100]),
     ('ro_gear', 'Saira-Italic[wdth,wght].ttf', 141, DIGITS + 'PRNDSM-', 0, [700, 100]),   # the gear's atlas (drawn by the rogear shader)

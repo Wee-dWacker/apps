@@ -2,7 +2,7 @@
   "id": "cluster_themes",
   "title": "Cluster Themes",
   "description": "Redraws the instrument cluster as Apex, a needle rev counter with boost, oil temperature, a G-meter, coolant and fuel; Veloce, a wide arc of lit tiles over a hex backdrop with a big hollow gear and four side scales; or Off for BMW's own cluster",
-  "version": "0.32.3",
+  "version": "0.33.0",
   "autostart": true,
   "vendor": "custom",
   "loggingId": "OAC1",
@@ -35,7 +35,9 @@
     "smart_temps.js",
     "hud_holiday.js",
     "garland.js",
-    "car_top.js"
+    "car_top.js",
+    "nav.js",
+    "hud_nav.js"
   ],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
@@ -154,6 +156,10 @@
         [
           "rosso",
           "Rosso"
+        ],
+        [
+          "viaggio",
+          "Viaggio"
         ]
       ]
     },
@@ -204,6 +210,10 @@
         [
           "rosso",
           "Rosso"
+        ],
+        [
+          "viaggio",
+          "Viaggio"
         ]
       ]
     },
@@ -248,6 +258,10 @@
         [
           "rosso",
           "Rosso"
+        ],
+        [
+          "viaggio",
+          "Viaggio"
         ]
       ]
     },
@@ -292,6 +306,10 @@
         [
           "rosso",
           "Rosso"
+        ],
+        [
+          "viaggio",
+          "Viaggio"
         ]
       ]
     },
@@ -946,6 +964,13 @@
           "Tire pressures"
         ]
       ]
+    },
+    {
+      "key": "viaggioFace",
+      "label": "Tach colour (Viaggio)",
+      "type": "choice",
+      "default": "yellow",
+      "options": [["yellow", "Yellow"], ["white", "White"], ["silver", "Silver"], ["red", "Red"], ["black", "Black"]]
     },
     {
       "key": "rossoBg",

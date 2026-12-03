@@ -355,6 +355,15 @@ const REV_PEAK_DROP = 0.06, REV_PEAK_HOLD = 400, REV_PEAK_FADE = 1000, REV_PEAK_
 const HEXA_PEAK_HOLD = 2500;
 // Rosso: a gauge bar's peak tick holds this long, then follows the value down; the gear's slide lasts GEAR_SLIDE_MS;
 // low fuel under ROSSO_FUEL_LOW, hot coolant over ROSSO_HOT_C
+// Viaggio's faces ("viaggioFace"): the band's colour and its top's (0..1); the turn card comes forward under VIAGGIO_NEAR_M
+const VIAGGIO_FACES = {
+    white: { face: [0.93, 0.93, 0.94], zone: [1.0, 0.55, 0.24] },
+    yellow: { face: [1.0, 0.737, 0.086], zone: [0.969, 0.5, 0.094] },
+    silver: { face: [0.745, 0.753, 0.776], zone: [0.9, 0.43, 0.16] },
+    red: { face: [0.8, 0.118, 0.102], zone: [0.55, 0.055, 0.047] },
+    black: { face: [0.157, 0.157, 0.169], zone: [0.47, 0.118, 0.055] },
+};
+const VIAGGIO_NEAR_M = 152;
 const ROSSO_PEAK_HOLD = 4000, GEAR_SLIDE_MS = 260, ROSSO_FUEL_LOW = 0.1, ROSSO_HOT_C = 118;
 // Giallo's faces ("gialloFace"): the band's colour, its stripes' near the top, the needle's (0..1)
 const GIALLO_FACES = {
@@ -394,7 +403,7 @@ function cachedText(w, h, s, o) {
 }
 // settings that always rebuild (they pick another layout, change the theme's colours or what is placed where); every
 // other setting first tries _softSwitch, which swaps text in the layers already on the cluster
-const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'mapInTheme', 'circuitMap', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroCamTach', 'showBoost', 'vetroHv', 'gialloRight', 'gialloFace', 'gialloLeft'];
+const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'mapInTheme', 'circuitMap', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroCamTach', 'showBoost', 'vetroHv', 'gialloRight', 'gialloFace', 'gialloLeft', 'viaggioFace'];
 // (0.17.4: "Leave BMW's bottom strip clear" is gone. Since 0.17.0 every cluster theme ends above BMW's strip anyway;
 // its squeeze to 662 / 720 only lifted the theme off the bottoms of BMW's own gauges, car photo Nov 14 2026.)
 // settings that only change what a text shows (the next tick paints it), no rebuild
@@ -2724,6 +2733,26 @@ class HudApp {
             c.uniform(ref, 'u_ang', [T[3], T[4], T[5], 0]);
             if (w.type === 'giface') { c.uniform(ref, 'u_face', F.face); c.uniform(ref, 'u_zone', F.zone); c.uniform(ref, 'u_shift', [0, 0]); }
             else c.uniform(ref, 'u_col', F.needle);
+        } else if (w.type === 'vibase') {
+            // Viaggio's backdrop (tools/gen_viaggio.py): "geo" [tach cx, cy, its housing's radius], "aim" [the car's arrow
+            // x, y], "bar" [x0, y0, x1, y1], "card" [x0, y0, x1, y1]; the map through the whole panel ("hole")
+            const F = VIAGGIO_FACES[this.setting('viaggioFace')] || VIAGGIO_FACES.yellow;
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_geo', w.geo.concat([this.nightOn ? 1 : 0]));
+            c.uniform(ref, 'u_aim', w.aim);
+            c.uniform(ref, 'u_bar', w.bar);
+            c.uniform(ref, 'u_card', w.card);
+            c.uniform(ref, 'u_cardS', [0, 0]);
+            c.uniform(ref, 'u_face', this.setting('viaggioFace') === 'black' || this.setting('viaggioFace') === 'red' ? VIAGGIO_FACES.yellow.face : F.face);
+            c.uniform(ref, 'u_hole', this._hole(w));
+        } else if (w.type === 'vitach') {
+            // Viaggio's rev counter: "tach" [cx, cy, the face's radius] on the panel
+            const F = VIAGGIO_FACES[this.setting('viaggioFace')] || VIAGGIO_FACES.yellow;
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_tach', [w.tach[0] - w.x, w.tach[1] - w.y, w.tach[2], 0]);
+            c.uniform(ref, 'u_face', F.face);
+            c.uniform(ref, 'u_zone', F.zone);
+            c.uniform(ref, 'u_misc', [this.nightOn ? 1 : 0, this.setting('viaggioFace') === 'red' ? 1 : 0, 0, 0]);
         } else if (w.type === 'robase') {
             // Rosso's backdrop (tools/gen_rosso.py): "geo" [tach cx, cy, the panels' cut radius, the dark disc's], "rows"
             // [bars' x0, x1, first y, step], "bars" (4: { signal, min, max, alt... }), "prog" [x0, x1, y], "left"
@@ -3357,6 +3386,7 @@ class HudApp {
         if (w.type === 'adash') { const Sc = w.scale; return ['u_scale', [Sc[0] - w.x, Sc[1] - w.x, Sc[2], f(Sc[2] * 1000)]]; }
         if (w.type === 'gdash' || w.type === 'rdash' || w.type === 'rneedle' || w.type === 'giface' || w.type === 'gineedle') { const T = w.tach; return ['u_tach', [T[0] - w.x, T[1] - w.y, T[2], f(T[5] * 1000)]]; }
         if (w.type === 'vdash') { const T = w.tach; return ['u_tachA', [T[4], T[5], T[6], f(VDASH_RPM)]]; }
+        if (w.type === 'vitach') { const T = w.tach; return ['u_tach', [T[0] - w.x, T[1] - w.y, T[2], f(8000)]]; }
         if (w.type === 'ropod') { const T = w.tach; return ['u_tach', [T[0] - w.x, T[1] - w.y, T[2], f(8000)]]; }
         // Hexa: the last pull's peak and its fade, then the revs
         if (w.type === 'hdash') { const rv = f(w.ang[2] * 1000), pv = this._revPeak(Date.now(), rv, HEXA_PEAK_HOLD); return ['u_rev', [pv[0], pv[1], 0, rv]]; }
@@ -3710,6 +3740,14 @@ class HudApp {
             x.c.uniform(x.ref, 'u_tyre', ts);
             const F = w.fuel;
             x.c.uniform(x.ref, 'u_fuel', [F[0] - w.x, F[1] - w.y, F[2] - w.y, fl]);
+        } else if (w.type === 'vibase') {
+            // Viaggio: the turn card's plate while a turn shows, its edge lit when the turn is near
+            const m = this.navNow, M = m && isNum(parseFloat(m.dist)) ? parseFloat(m.dist) * ({ km: 1000, m: 1, mi: 1609.344, yd: 0.9144, ft: 0.3048 }[m.unit] || 1) : null;
+            const st = [m ? 1 : 0, m && isNum(M) && M <= VIAGGIO_NEAR_M ? 1 : 0];
+            const key = st.join('|');
+            if (!force && key === x.last) return;
+            x.last = key;
+            x.c.uniform(x.ref, 'u_cardS', st);
         } else if (w.type === 'robase') {
             // Rosso: the carbon's light (the revs), the shift flash on the outlines, the bars and their peaks, the progress
             const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 200) / 200;
@@ -3991,6 +4029,7 @@ class HudApp {
         const M = this._navMods(), v = this._navSource().view(this._navMode()), m = v && v.show;
         const opts = { color: color(this.theme, x.w.color || 'fg'), align: x.w.align === 'left' ? 'left' : 'right' };
         this.navShown = !!m;
+        this.navNow = m || null;
         const key = m ? M.Pic.navKey(m, opts) : '';
         if (!force && key === x.last) return;
         x.last = key;
