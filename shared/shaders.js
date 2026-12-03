@@ -1900,7 +1900,7 @@ void main() {
         c = put(c, zoneCol(f), cov(abs(r - (R - B) - 1.0) - 0.9) * on * (inZone ? 0.8 : 0.0));
         c *= 1.0 - 0.5 * clamp(1.0 - (R - B - r) / 16.0, 0.0, 1.0) * step(r, R - B);
         float tipd = abs(radians(rel - u_tachA.y * u_tachA.w)) * r;
-        c += vec3(1.0, 0.78, 0.55) * exp(-tipd / 18.0) * exp(-abs(r - R + B * 0.5) / 26.0) * 0.45 * step(0.02, u_tachA.w) * on;
+        c += vec3(1.0, 0.78, 0.55) * exp(-tipd / 11.0) * exp(-abs(r - R + B * 0.5) / 18.0) * 0.18 * step(0.02, u_tachA.w) * on;
         // marks: a long one every 1000, a short one every 500, red / amber in the zone
         float per = u_tachA.y / u_tachA.z;
         float m1 = abs(radians(mod(rel + per * 0.5, per) - per * 0.5)) * r;
@@ -1916,13 +1916,13 @@ void main() {
         float nd = segd(p, u_tach.xy + dir2 * R * 0.56, u_tach.xy + dir2 * (R + 2.0));
         float along = clamp((dot(d, dir2) / R - 0.56) / 0.44, 0.0, 1.0);
         float wdt = mix(1.2, 4.2, along);                 // a blade, thin at its root, widest over the band
-        c += RED * exp(-max(nd - wdt, 0.0) / 9.0) * 0.55 * (1.0 - cov(nd - wdt));
+        c += RED * exp(-max(nd - wdt, 0.0) / 5.0) * 0.28 * (1.0 - cov(nd - wdt));
         c = put(c, mix(RED, vec3(1.0, 0.55, 0.5), 0.25), cov(nd - wdt));
         c = put(c, vec3(1.0, 0.8, 0.76), cov(nd - 0.6) * along * 0.7);          // a bright core
         // a short glowing tail along the band behind it
         float relN = mod(degrees(atan(d.y, d.x)) - u_tachA.x + 720.0, 360.0) - u_tachA.y * u_tachA.w;
         float tail = smoothstep(-14.0, 0.0, relN) * step(relN, 0.0) * cov(-min(r - (R - B), R - r) - 4.0);
-        c += vec3(1.0, 0.3, 0.22) * tail * 0.35;
+        c += vec3(1.0, 0.3, 0.22) * tail * 0.12;
     }
     }
     // the line bars: track, red end zone, white fill to the value, a marker
