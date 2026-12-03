@@ -48,9 +48,10 @@ def build(fonts):
     ]
     RX0, RX1, RY0, RSTEP = 1396, 1726, 208, 92          # the right panel's rows: labels at RY0 + k RSTEP, bars 32 below
     LX0, LX1 = 160, 560                                  # the left panel's block
+    LDY = 12                                             # its drop: centred up and down in the panel
     widgets.append({'id': 'base', 'type': 'robase', 'class': 'content', 'z': 0, 'x': 0, 'y': 0, 'w': W, 'h': H, 'conn': 0,
                     'geo': [CX, CY, CUT, DARK], 'rows': [RX0, RX1, RY0 + 32, RSTEP], 'bars': bars,
-                    'prog': [LX0, LX1, 510], 'left': [342, LX0, 370, 100]})
+                    'prog': [LX0, LX1, 510 + LDY], 'left': [342 + LDY, LX0, 370 + LDY, 100]})
     widgets.append({'id': 'pod', 'type': 'ropod', 'class': 'content', 'z': 1, 'x': CX - DARK, 'y': CY - DARK, 'w': 2 * DARK,
                     'h': 2 * DARK, 'conn': 0, 'tach': [CX, CY, R]})
     RI = int(0.51 * R)
@@ -72,15 +73,15 @@ def build(fonts):
     icon('oil_i', 'oilcan', CX + 88, by, 35)
 
     # --- the left panel: the speed, its unit, the drive mode (red in Sport); now playing under a fine line
-    text('speed', 430, 270, 300, '{{speed}}', 'ro_speed', 'fg', 'right', rate=FAST, own=True)
-    text('speed_u', 446, 232, 120, '{{u:speed}}', 'ro_mph', 'fg', 'left')
-    text('mode', 446, 270, 230, '{{mode}}', 'ro_mode', 'dim', 'left', sportColor='accent')
-    icon('note', 'note', 210, 420, 56, 'accent')
-    text('song', 280, 402, 300, '{{mediaTitle}}', 'ro_title', 'fg', 'left', ellipsis=True)
-    text('artist', 280, 436, 300, '{{mediaArtist}}', 'ro_artist', 'dim', 'left', ellipsis=True)
-    text('idle', 280, 418, 300, 'NOTHING PLAYING', 'ro_lab', 'dim', 'left', showWhen='!media', rate=1000)
-    text('t_el', LX0, 546, 60, '{{mediaElapsed}}', 'ro_time', 'dim', 'left')
-    text('t_left', LX1, 546, 70, '{{mediaLeft}}', 'ro_time', 'dim', 'right')
+    text('speed', 430, 270 + LDY, 300, '{{speed}}', 'ro_speed', 'fg', 'right', rate=FAST, own=True)
+    text('speed_u', 446, 232 + LDY, 120, '{{u:speed}}', 'ro_mph', 'fg', 'left')
+    text('mode', 446, 270 + LDY, 230, '{{mode}}', 'ro_mode', 'dim', 'left', sportColor='accent')
+    icon('note', 'note', 210, 420 + LDY, 56, 'accent')
+    text('song', 280, 402 + LDY, 300, '{{mediaTitle}}', 'ro_title', 'fg', 'left', ellipsis=True)
+    text('artist', 280, 436 + LDY, 300, '{{mediaArtist}}', 'ro_artist', 'dim', 'left', ellipsis=True)
+    text('idle', 280, 418 + LDY, 300, 'NOTHING PLAYING', 'ro_lab', 'dim', 'left', showWhen='!media', rate=1000)
+    text('t_el', LX0, 546 + LDY, 60, '{{mediaElapsed}}', 'ro_time', 'dim', 'left')
+    text('t_left', LX1, 546 + LDY, 70, '{{mediaLeft}}', 'ro_time', 'dim', 'right')
 
     # --- the right panel: four rows (boost, or coolant with Show boost off; oil temp; oil pressure; intake), range, clock
     rows = [('boost', 'BOOST', '{{boost}}', '{{u:boostLc}}', 'showBoost', 0), ('coolant', 'COOLANT', '{{coolant}}', '{{u:temp}}', '!showBoost', 0),

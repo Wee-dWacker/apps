@@ -3725,7 +3725,8 @@ class HudApp {
                 const k = x.peaks[i];
                 return k.v > v + 0.01 ? k.v : -1;
             });
-            const e = this._mediaElapsed(), pr = this._mediaOn() && e !== null && this.media.total > 0 ? q(e / this.media.total) : -1;
+            // the song's progress; its empty track while there is none, so the panel's block keeps its shape
+            const e = this._mediaElapsed(), pr = this._mediaOn() && e !== null && this.media.total > 0 ? q(e / this.media.total) : 0;
             const key = [x.bg, light, fl].concat(bv, bp, [pr]).join('|');
             if (!force && key === x.last) return;
             x.last = key;
