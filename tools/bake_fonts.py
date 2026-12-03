@@ -194,6 +194,21 @@ CLUSTER_FONTS = [
     ('gi_title', 'BarlowSemiCondensed-SemiBold.ttf', 30, ''.join(chr(i) for i in range(32, 127))),
     ('gi_artist', 'Barlow-Medium.ttf', 21, ''.join(chr(i) for i in range(32, 127))),
     ('gi_time', 'Michroma-Regular.ttf', 12, DIGITS + ':-'),
+    # Rosso (tools/gen_rosso.py): Saira Italic, bold for the numbers, the gear and the speed (SIL OFL)
+    ('ro_num', 'Saira-Italic[wdth,wght].ttf', 30, DIGITS, 0, [700, 100]),
+    ('ro_gear', 'Saira-Italic[wdth,wght].ttf', 141, DIGITS + 'PRNDSM-', 0, [700, 100]),   # the gear's atlas (drawn by the rogear shader)
+    ('ro_badge', 'Saira-Italic[wdth,wght].ttf', 24, 'AM', 0, [600, 100]),
+    ('ro_temp', 'Saira-Italic[wdth,wght].ttf', 29, DIGITS + '-\u00b0', 0, [700, 100]),
+    ('ro_speed', 'Saira-Italic[wdth,wght].ttf', 150, DIGITS + '-', 0, [700, 100]),
+    ('ro_mph', 'Saira-Italic[wdth,wght].ttf', 26, UPPER + '/', 0, [600, 100]),
+    ('ro_mode', 'Saira-Italic[wdth,wght].ttf', 22, UPPER + ' +', 0, [600, 100]),
+    ('ro_lab', 'Saira-Italic[wdth,wght].ttf', 18, UPPER + ' ', 0, [500, 100]),
+    ('ro_val', 'Saira-Italic[wdth,wght].ttf', 34, DIGITS + '.-', 0, [700, 100]),
+    ('ro_unit', 'Saira-Italic[wdth,wght].ttf', 17, LOWER + UPPER + '\u00b0/%', 0, [500, 100]),
+    ('ro_title', 'Saira-Italic[wdth,wght].ttf', 26, ''.join(chr(i) for i in range(32, 127)), 0, [600, 100]),
+    ('ro_artist', 'Barlow-Medium.ttf', 20, ''.join(chr(i) for i in range(32, 127))),
+    ('ro_time', 'Saira-Italic[wdth,wght].ttf', 15, DIGITS + ':-', 0, [500, 100]),
+    ('ro_big', 'Saira-Italic[wdth,wght].ttf', 26, DIGITS + ':- APM', 0, [700, 100]),
     # Hexa (tools/gen_hexa.py): Saira Italic (SIL OFL), its own slant; weight and width per use ([wght, wdth])
     ('hx_num', 'Saira-Italic[wdth,wght].ttf', 50, DIGITS, 0, [700, 118]),
     ('hx_gear', 'Saira-Italic[wdth,wght].ttf', 165, DIGITS + 'PRNDSM-', 0, [800, 125], None, '', 0.0, 5),   # hollow, red

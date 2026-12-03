@@ -75,6 +75,18 @@ A wide glass rev arc over a floor of raised hex tiles lit cyan, after a concept 
 
 All the type is Saira Italic. The layout is made by `tools/gen_hexa.py`; the floor and panels are one shader (hfloor), the arc another (hdash), each well under the size that reset the cluster.
 
+### Rosso
+
+A round rev counter with the gear in its middle, between two lens-shaped panels on red carbon (Dec 2 2026).
+
+- **Rev counter:** fuel (left) and coolant (right) arcs inside it, the outside and oil temperatures at its foot, 0 to 8 round it (7 and 8 red). The revs are a glow from under its edge, round from 0; near the shift point its leading end runs white, and at the shift light the whole ring and both panels' outlines flash red. The arcs pulse when fuel is under 10 % or the coolant runs hot.
+- **Gear:** white, with A or M beside it; on a change the old gear slides out (up on an upshift, down on a downshift) as the new one slides in.
+- **Left panel:** the speed, its unit and the drive mode (red in Sport), now playing with the song's progress.
+- **Right panel:** boost (coolant with Show boost off), oil temperature, oil pressure and intake, each with a slim bar and a white tick holding its peak for a few seconds; the range and the clock.
+- **Background** ("Background (Rosso)"): red carbon (default), dark carbon or plain. The carbon brightens with the revs.
+
+The type is Saira Italic (and Barlow for the artist). The layout is made by `tools/gen_rosso.py`; the backdrop, the rev counter and the gear are three shaders (robase, ropod, rogear; the gear drawn from the font's glyph atlas).
+
 ### Giallo
 
 A hooded rev counter between two round pods, its face lit through like the classic yellow dials (Nov 29 2026).
