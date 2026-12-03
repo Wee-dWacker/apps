@@ -37,10 +37,12 @@ def build(fonts):
 
     BAR = [1360, 556, 1884, 636]
     CARD = [1612, 170, 1840, 266]
-    # --- the two effect layers; the map through the whole panel, the car's arrow a little below its middle
+    # --- the two effect layers. The map from the middle of the tach to the middle of the gauge bar, the whole height
+    # (about 1.45x Waze's picture: sharper than the full width's 1.76x), its sides fading into black over 170 px; its
+    # middle a little above the window's (0.47: as high as it goes at this size)
     widgets.append({'id': 'base', 'type': 'vibase', 'class': 'content', 'z': 0, 'x': 0, 'y': 0, 'w': W, 'h': H, 'conn': 0,
-                    'geo': [CX, CY, R + 32], 'aim': [960, 383], 'bar': BAR, 'card': CARD,
-                    'hole': [0, 0, W, H], 'holeWhen': 'mapUp', 'holeInset': 0, 'holeAim': [0.5, 0.58]})
+                    'geo': [CX, CY, R + 32], 'aim': [960, 360], 'bar': BAR, 'card': CARD,
+                    'hole': [190, 0, 1540, H], 'holeWhen': 'mapUp', 'holeInset': 0, 'holeAim': [0.5, 0.47]})
     HR = R + 34
     widgets.append({'id': 'tach', 'type': 'vitach', 'class': 'content', 'z': 1, 'x': CX - HR, 'y': CY - HR, 'w': 2 * HR,
                     'h': 2 * HR, 'conn': 2, 'tach': [CX, CY, R]})

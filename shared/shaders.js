@@ -3864,7 +3864,8 @@ float rbox(vec2 p, vec2 c, vec2 h, float r) { vec2 q = abs(p - c) - h + r; retur
 void main() {
     vec2 p = v_uv * u_size;
     float night = u_geo.w;
-    bool mapOn = u_hole.z > 0.0 && p.x >= u_hole.x && p.y >= u_hole.y && p.x <= u_hole.x + u_hole.z && p.y <= u_hole.y + u_hole.w;
+    bool mapUp = u_hole.z > 0.0;
+    bool mapOn = mapUp && p.x >= u_hole.x && p.y >= u_hole.y && p.x <= u_hole.x + u_hole.z && p.y <= u_hole.y + u_hole.w;
     // what lies under the pieces: the map darkened toward its edges (alpha: how dark), or the dark backdrop
     vec3 c = vec3(0.024, 0.027, 0.04);
     float a = 1.0;
@@ -3872,6 +3873,12 @@ void main() {
         float dd = pow((p.x - u_aim.x) / 1050.0, 2.0) + pow((p.y - u_aim.y) / 520.0, 2.0);
         a = pow(clamp((dd - 0.12) / 0.9, 0.0, 1.0), 1.3) * 0.82;
         a = a + (1.0 - a) * 0.28 * night;
+        // its sides fade into black over 170 px, its top and foot a little
+        float e = clamp(min(p.x - u_hole.x, u_hole.x + u_hole.z - p.x) / 170.0, 0.0, 1.0);
+        e = e * e * (3.0 - 2.0 * e);
+        a = 1.0 - (1.0 - a) * e * (1.0 - 0.35 * clamp((abs(p.y - 300.0) - 230.0) / 130.0, 0.0, 1.0));
+    } else if (mapUp) {
+        c = vec3(0.024, 0.027, 0.04);
     } else {
         float t = exp(-pow((p.x - 1000.0) / 900.0, 2.0) - pow((p.y - 330.0) / 420.0, 2.0));
         c = vec3(0.039, 0.039, 0.051) + vec3(0.063, 0.063, 0.078) * t;
