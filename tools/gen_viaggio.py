@@ -58,9 +58,9 @@ def build(fonts):
     text('speed', CX, CY - 4, 150, '{{speed}}', 'vi_spd', 'accent', rate=FAST, own=True, showWhen='mapUp')
     text('speed_u', CX, CY + 30, 60, '{{u:speedLc}}', 'vi_mph', 'dim', showWhen='mapUp')
     text('gear', CX, CY + R * 0.52, 60, '{{gearnum}}', 'vi_gear', 'fg', rate=FAST, showWhen='mapUp')
-    text('am', CX + 26, CY + R * 0.52 - 14, 20, '{{progAM}}', 'vi_am', 'accent', 'left', showWhen='mapUp')
+    text('am', CX + 30, CY + R * 0.52 - 18, 20, '{{progAM}}', 'vi_am', 'accent', 'left', showWhen='mapUp')
     text('gearB', CX, CY - 2, 100, '{{gearnum}}', 'vi_gearB', 'fg', rate=FAST, showWhen='!mapUp')
-    text('amB', CX + 34, CY - 36, 20, '{{progAM}}', 'vi_am', 'accent', 'left', showWhen='!mapUp')
+    text('amB', CX + 40, CY - 42, 20, '{{progAM}}', 'vi_am', 'accent', 'left', showWhen='!mapUp')
     text('modeB', CX, CY + R * 0.52, 140, '{{mode}}', 'vi_mode', 'accent', showWhen='!mapUp')
 
     # --- no map: the speed big in the middle, its unit, the clock and the outside temperature under a fine line
@@ -73,10 +73,10 @@ def build(fonts):
             ('oil', 'OIL', '{{oil}}', '{{u:temp}}', None, 1), ('coolant', 'COOLANT', '{{coolant}}', '{{u:temp}}', None, 2),
             ('range', 'RANGE', '{{range}}', '{{u:distLc}}', None, 3)]
     for key, lab, val, unit, tg, i in cols:
-        xx = 1408 + i * 120
-        text('g_%s_l' % key, xx, 582, 100, lab, 'vi_lab', 'dim', 'left', toggle=tg, rate=60000)
-        text('g_%s_v' % key, xx, 610, 70, val, 'vi_val', 'fg', 'left', toggle=tg, rate=FAST if key == 'boost' else None)
-        text('g_%s_u' % key, xx + 70, 613, 34, unit, 'vi_unit', 'dim', 'left', toggle=tg)
+        xx = 1392 + i * 124
+        text('g_%s_l' % key, xx, 579, 120, lab, 'vi_lab', 'fg', 'left', toggle=tg, rate=60000)
+        text('g_%s_v' % key, xx, 610, 84, val, 'vi_val', 'fg', 'left', toggle=tg, rate=FAST if key == 'boost' else None)
+        text('g_%s_u' % key, xx + 82, 613, 34, unit, 'vi_unit', 'fg', 'left', toggle=tg)
 
     # --- the next turn: Redline's picture (arrow, distance, street or lanes, the turn after) on the card's plate
     widgets.append({'id': 'turn', 'type': 'nav', 'z': 5, 'x': CARD[0] + 14, 'y': CARD[1] + 10, 'w': 200, 'h': 76, 'color': 'fg',
