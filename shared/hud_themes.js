@@ -187,17 +187,16 @@ const THEMES = {
         ink: [14, 13, 13, 255], accent: [230, 34, 30, 255], well: [0, 0, 0, 255], faint: [150, 148, 150, 255],
         hot: [255, 60, 44, 255], cool: [200, 200, 206, 255], icon: [236, 236, 238, 255],
     },
-    // R8 (layout r8.json, copied from Rosso): a round rev counter with the gear in its middle and a glow from under
-    // it to the revs, between two lens-shaped panels on red carbon; white type, grey labels, red accents.
+    // R8 (layout r8.json, tools/gen_r8.py): the Apex look with the Audi R8's dial
     r8: {
         name: 'R8',
-        fg: [246, 246, 248, 255], dim: [150, 148, 150, 255], track: [122, 64, 62, 255], arc: [246, 246, 248, 255],
-        glow: 0.85, stripe: false,
-        bar: { low: [230, 34, 30], mid: [230, 34, 30], high: [255, 60, 44], midAt: 'shift' },
-        rev: { from: [230, 34, 30], to: [230, 34, 30] },
-        bg: [0, 0, 0, 255], panel: [0, 0, 0, 255], line: [205, 205, 208, 255], head: [246, 246, 248, 255],
-        ink: [14, 13, 13, 255], accent: [230, 34, 30, 255], well: [0, 0, 0, 255], faint: [150, 148, 150, 255],
-        hot: [255, 60, 44, 255], cool: [200, 200, 206, 255], icon: [236, 236, 238, 255],
+        fg: [242, 243, 246, 255], dim: [150, 152, 160, 255], track: [44, 44, 50, 255], arc: [242, 243, 246, 255],
+        glow: 0, stripe: false,
+        bar: { low: [242, 243, 246], mid: [242, 243, 246], high: [238, 24, 26], midAt: 'shift' },
+        rev: { from: [238, 24, 26], to: [238, 24, 26] },
+        bg: [0, 0, 0, 255], panel: [0, 0, 0, 255], line: [128, 130, 138, 255], head: [226, 228, 232, 255],
+        ink: [12, 12, 14, 255], accent: [255, 92, 58, 255], well: [0, 0, 0, 255], faint: [96, 100, 110, 255],
+        hot: [238, 24, 26, 255],
     },
     // Hexa (layout hexa.json, tools/gen_hexa.py): a glass rev arc over a floor of lit hex tiles, cyan-framed glass gauges
     // either side; white type, cyan icons and units, a red gear.
