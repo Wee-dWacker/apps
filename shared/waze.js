@@ -72,7 +72,7 @@ class Waze {
         const s = this.st;
         if (!s) return { text: 'Waze on Cluster isn\'t running', up: false, ok: false };
         if (s.state === 'unsupported') return { text: 'Waze on Cluster: this car isn\'t supported', up: false, ok: false };
-        if (!this.wanted) return { text: 'Off. Waze shows the map in BMW\'s own map view', up: false, ok: true };
+        if (!this.wanted) return { text: 'Off. Waze\'s map is hidden while a theme covers the cluster', up: false, ok: true };
         if (this.hostNote) return { text: this.hostNote, up: false, ok: false };
         if (s.target === 'panel' && s.state === 'showing') return { text: 'Map showing in the theme', up: true, ok: true };
         if (s.state === 'frozen') return { text: 'Map frozen, waiting for the phone', up: false, ok: false };

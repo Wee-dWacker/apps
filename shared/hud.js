@@ -689,6 +689,7 @@ class HudApp {
         this.mapWin = null;              // the layout's widget with the map window
         this.mapHostKey = '';            // the host sent (connection and rect), '' for none
         this.mapHostCi = -1;             // its connection
+        this.mapHiddenCi = -1;           // the connection of a hidden host (the map not in the theme: shown nowhere), -1 for none
         this.mapHosting = null;          // cluster-render's "hosting" word on it: { state, reason }
         this.mapLive = false;            // the active layout opens and closes its map window without a rebuild
         // the screen shared with the other app (screen.js): stepping aside while the driver gave it to the other one
@@ -1133,16 +1134,27 @@ class HudApp {
             let sw = Math.min(MW / 2 / Math.max(ax, 1 - ax), MH / 2 / Math.max(ay, 1 - ay) * a), sh = sw / a;
             m = { x: h[0], y: h[1], w: h[2], h: h[3], src_x: MW / 2 - ax * sw, src_y: MH / 2 - ay * sh, src_w: sw, src_h: sh };
         }
-        const key = m ? ci + ' ' + JSON.stringify(m) : '';
+        // not wanted in the theme (the setting off, or a theme without a map window) while our layers cover the cluster:
+        // a hidden host (cluster-render 0.8.14+), so Waze's map is shown nowhere and sends no frames. Without it the map
+        // went on being written to its own slot under the theme, unseen, out of the one upload budget our number
+        // pictures share: the speed and gear waited behind it, at times for minutes (0.33.5)
+        const hidden = !m && !!this.waze && this.started;
+        if (hidden) m = { x: 0, y: 0, w: 64, h: 64, shown: 0, hide: true };
+        const hci = hidden ? 0 : ci;
+        const key = m ? hci + ' ' + JSON.stringify(m) : '';
         if (key === this.mapHostKey) return;
-        if (this.mapHostCi >= 0 && this.clients[this.mapHostCi]) this.clients[this.mapHostCi].unhost(this.target, 'map');
+        const was = this.mapHostCi >= 0 ? this.mapHostCi : (this.mapHiddenCi >= 0 ? this.mapHiddenCi : -1);
+        if (was >= 0 && this.clients[was]) this.clients[was].unhost(this.target, 'map');
+        this.mapHiddenCi = -1;
         this.mapHostKey = key;
-        this.mapHostCi = ci;
+        this.mapHostCi = hidden ? -1 : ci;
         this.mapHosting = null;
         if (this.waze) this.waze.note(null);
         if (!m) return;
-        const c = this._clientAt(ci);
+        const c = this._clientAt(hci);
         c.host(this.target, 'map', m);
+        if (hidden) { this.mapHiddenCi = hci; this.log.info('map: Waze\'s map hidden while the theme covers the cluster'); return; }
+        this.mapHiddenCi = -1;
         this.log.info('map: hosting Waze\'s map at ' + [m.x, m.y, m.w, m.h].join(',') + ' on connection ' + (ci + 1)
             + (c.ready && !c.hostLayers ? ' (this cluster-render can\'t host: it needs a release after 0.8.1)' : ''));
         this._mapNote();

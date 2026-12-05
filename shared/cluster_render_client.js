@@ -125,6 +125,7 @@ class ClusterRender extends EventEmitter {
         this.backend = '';
         this.targets = '';
         this.hostLayers = false;   /* the service takes a host from layers (hello host_layers 1) */
+        this.hostHide = false;     /* and a hidden one (hello host_hide 1) */
         this.hosts = new Map();      /* 'into target' -> host message, sent again after each hello */
     }
 
@@ -212,7 +213,8 @@ class ClusterRender extends EventEmitter {
             this.backend = ev.backend;
             this.targets = ev.targets;
             this.hostLayers = ev.host_layers === 1;
-            if (this.hostLayers) this.hosts.forEach((m) => this._send(m));
+            this.hostHide = ev.host_hide === 1;
+            if (this.hostLayers) this.hosts.forEach((m) => { if (!m.hide || this.hostHide) this._send(m); });
             this.ready = true;
             this.backoff = 0;
             this._pump();
@@ -574,10 +576,14 @@ class ClusterRender extends EventEmitter {
      */
     host(into, target, opts) {
         const m = { op: 'host', into: into, target: target, x: Math.round(opts.x), y: Math.round(opts.y),
-            w: Math.round(opts.w), h: Math.round(opts.h), shown: opts.shown === 0 ? 0 : 1 };
+            w: Math.round(opts.w), h: Math.round(opts.h), shown: opts.shown === 0 || opts.shown === false ? 0 : 1 };
         if (isFinite(opts.src_w)) ['src_x', 'src_y', 'src_w', 'src_h'].forEach((k) => { m[k] = Math.round(opts[k]); });
+        /* hide (with shown 0): the picture shown nowhere while this client draws on `into`, and its producer sends
+         * no frames (PROTOCOL.md "Hidden"). Only to a service with host_hide: an older one would put the picture
+         * back on its own target, as with no host at all, so it is sent nothing. */
+        if (opts.hide && !m.shown) m.hide = 1;
         this.hosts.set(into + ' ' + target, m);
-        if (this.ready && this.hostLayers) this._send(m);
+        if (this.ready && this.hostLayers && (!m.hide || this.hostHide)) this._send(m);
     }
 
     /* End this client's host of `target` on `into` (sent even when none is kept). */
