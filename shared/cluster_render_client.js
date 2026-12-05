@@ -241,11 +241,24 @@ class ClusterRender extends EventEmitter {
     }
 
     /* Writes frames while the socket takes them: image changes first, then
-     * the newest video frame of each layer. */
+     * the newest video frame of each layer. The small changes (a dirty rect: the speed, the gear) go before any
+     * whole image, so after a rebuild they don't wait behind megabytes of new sheets. */
     _pump() {
         if (!this.sock || !this.ready) return;
+        this._pumpImages(false);
+        this._pumpImages(true);
+        for (const ref of Array.from(this.pendingFrames.keys())) {
+            if (this.blocked) break;
+            const m = this.pendingFrames.get(ref);
+            this.pendingFrames.delete(ref);
+            if (!this.sock.write(m)) this.blocked = true;
+        }
+    }
+
+    /* One pass of _pump over the image layers and assets: those sent whole (whole true) or the dirty rects alone. */
+    _pumpImages(whole) {
         this.layers.forEach((l, ref) => {
-            if (this.blocked || (l.kind !== 'image' && l.kind !== 'asset') || !(l.whole || l.dirty.length)) return;
+            if (this.blocked || (l.kind !== 'image' && l.kind !== 'asset') || !(l.whole || l.dirty.length) || !!l.whole !== whole) return;
             const rects = l.whole ? [] : l.dirty;
             let px;
             if (l.whole) {
@@ -265,12 +278,6 @@ class ClusterRender extends EventEmitter {
             l.dirtyBytes = 0;
             if (!this.sock.write(frameMessage(ref, 0, rects, px))) this.blocked = true;
         });
-        for (const ref of Array.from(this.pendingFrames.keys())) {
-            if (this.blocked) break;
-            const m = this.pendingFrames.get(ref);
-            this.pendingFrames.delete(ref);
-            if (!this.sock.write(m)) this.blocked = true;
-        }
     }
 
     _layerMsg(ref, l) {

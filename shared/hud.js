@@ -3345,6 +3345,10 @@ class HudApp {
         this._smoothRpm(now);
         this._cueTick(now);              // the shift cue on every frame too: the flash starts within a frame of the revs
         if (!this.client.ready) return;
+        // the quick readouts (a text with "rate" under TICK_MS: speed, gear, boost) looked at on every frame as well, so a
+        // new value goes out within a frame of arriving instead of waiting up to the next 50 ms tick (their rate still
+        // spaces the repaints; 0.33.3)
+        this.widgets.forEach((x) => { if (x.w.type === 'text' && x.w.rate && x.w.rate < TICK_MS) this._guard('widget ' + x.w.id, () => this._update(x, now, false)); });
         let sh = null;
         this.widgets.forEach((x) => {
             if (x.sheet || !x.ref) return;
@@ -3522,7 +3526,10 @@ class HudApp {
             // changes is no longer resolved on every 50 ms tick, 0.21.6). Without one: as before, painted at most every
             // TEXT_MS, a change shown as soon as that has passed
             if (!force) {
-                if (w.rate) { if (now - (x.lastCheck || 0) < w.rate) return; x.lastCheck = now; }
+                // a quick readout (rate under TICK_MS, looked at on every frame by _tachTick): a change is painted at once
+                // unless the last paint was under "rate" ms ago (0.33.3)
+                if (w.rate && w.rate < TICK_MS) { if (now - x.lastPaint < w.rate) return; }
+                else if (w.rate) { if (now - (x.lastCheck || 0) < w.rate) return; x.lastCheck = now; }
                 else if (now - x.lastPaint < TEXT_MS) return;
             }
             let s = (w.navHide && this.navShown) || smartTemps.hidden(this, w) || !this._shownNow(w) ? '' : this._resolve(w.text);   // nav turn showing / "showWhen"
