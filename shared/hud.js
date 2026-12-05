@@ -624,6 +624,10 @@ class HudApp {
         this.boostFes = null; this.boostFesAt = 0;    // bar, from the sport display signal
         this.boostCount = {};                         // boost readings by source, for the readings check
         this.rates = null; this.ratesAt = 0; this.ratesBase = null;
+        // the delay check (0.33.4): the longest waits of the last 5 minutes, in two 150 s buckets (the newer first):
+        // "car" between two speed readings while moving, "app" changed pixels waiting here for the socket
+        this.lag = { buckets: [{ car: 0, app: 0 }, { car: 0, app: 0 }], rolledAt: 0, speedN: null, speedAt: 0, warnedAt: 0 };
+        this.budget = null;                           // cluster-render's upload cap when it told us: { cap, max, reason }
         this.boostDme = null; this.boostDmeAt = 0;    // bar, from the engine unit (fallback)
         this.needsBoost = false;         // a shown widget uses boost (the engine unit is only asked then)
         this.intakeDme = null; this.intakeDmeAt = 0;  // C, intake air from the engine unit (config.dme.intake)
@@ -1045,7 +1049,7 @@ class HudApp {
             this.log.info('map: our host is ' + state + (reason ? ': ' + this.mapHosting.reason : ''));
             this._mapNote();
         });
-        c.on('budget', (capKb, maxKb, reason) => this.log.info('budget' + tag + ' ' + capKb + '/' + maxKb + ' kb/s (' + reason + ')'));
+        c.on('budget', (capKb, maxKb, reason) => { this.budget = { cap: capKb, max: maxKb, reason }; this.log.info('budget' + tag + ' ' + capKb + '/' + maxKb + ' kb/s (' + reason + ')'); });
         c.on('status', (text) => {
             this.log.info('cluster-render status: ' + text);
             this._stallsFromStatus(text);
@@ -3399,6 +3403,7 @@ class HudApp {
 
     _tick() {
         const now = Date.now();
+        this._lagCheck(now);
         this._readingsCheck(now);
         if (now - (this.bumpAt || 0) >= 1000) { this.bumpAt = now; smartTemps.bumpTick(this); }
         // the 0-60 timer only on the car's own data (the demo drive would set a best time)
@@ -3451,6 +3456,24 @@ class HudApp {
     }
 
     /** BMW-like tach: a 120 ms filter, and a readout that moves in 50 rpm steps, only by 40 rpm or more. */
+    /**
+     * The delay check, kept all the time (shown by the readings check): where the numbers wait. "car": the longest
+     * gap between two speed readings while moving; "app": the longest that changed pixels (the speed, the gear: text
+     * goes to cluster-render as pixels, the needle as a uniform) waited here for the socket. Both small while the
+     * numbers lag on the screen: they wait in cluster-render (its upload budget) or on the link to the cluster.
+     */
+    _lagCheck(now) {
+        const g = this.lag, d = this.car.data();
+        if (now - g.rolledAt > 150000) { g.rolledAt = now; g.buckets.unshift({ car: 0, app: 0 }); g.buckets.length = 2; }
+        const b = g.buckets[0], n = (this.car.counts && this.car.counts.speed) || 0;
+        if (n !== g.speedN || d.demo || !(d.speed > 5)) { g.speedN = n; g.speedAt = now; }
+        else if (now - g.speedAt > b.car) b.car = now - g.speedAt;
+        let app = 0;
+        this.clients.forEach((c) => { if (c && c.waited && c.ready) app = Math.max(app, c.waited()); });
+        if (app > b.app) b.app = app;
+        if (app > 2000 && now - g.warnedAt > 30000) { g.warnedAt = now; this.log.warn('pixels waited ' + app + ' ms for cluster-render to take them'); }
+    }
+
     /** The readings check (setting "readingsCheck"): how many times a second each reading arrived over the last 2 s. */
     _readingsCheck(now) {
         if (this.setting('readingsCheck') !== true) { if (this.rates) { this.rates = null; this._status(); } return; }
@@ -3463,6 +3486,9 @@ class HudApp {
         const bs = r('boostSport'), be = r('boostEngine');
         const boost = bs ? bs + ' (sport display)' : be ? be + ' (engine unit)' : '0';
         this.rates = 'rpm ' + r('rpm') + ', speed ' + r('speed') + ', gear ' + r('gear') + ', boost ' + boost;
+        const L = this.lag.buckets, sec = (ms) => (ms / 1000).toFixed(1) + ' s';
+        this.rates += '; longest wait in 5 min: speed from the car ' + sec(Math.max(L[0].car, L[1].car)) + ', numbers to the cluster ' + sec(Math.max(L[0].app, L[1].app))
+            + (this.budget && this.budget.cap < this.budget.max ? '; upload cap ' + this.budget.cap + ' of ' + this.budget.max : '');
         this._status();
     }
 

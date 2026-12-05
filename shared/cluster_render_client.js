@@ -120,6 +120,7 @@ class ClusterRender extends EventEmitter {
         this.nextRef = 1;
         this.pendingFrames = new Map();   /* ref -> frame message waiting for the socket */
         this.blocked = false;
+        this.maxWait = 0;                 /* waited(): the longest wait of pixels sent since it was last asked */
         this.inbuf = Buffer.alloc(0);
         this.backend = '';
         this.targets = '';
@@ -245,6 +246,8 @@ class ClusterRender extends EventEmitter {
      * whole image, so after a rebuild they don't wait behind megabytes of new sheets. */
     _pump() {
         if (!this.sock || !this.ready) return;
+        /* Held back with nothing left to write: the 'drain' that ends a block was missed or is late. Go on. */
+        if (this.blocked && !this.sock.bufferSize) this.blocked = false;
         this._pumpImages(false);
         this._pumpImages(true);
         for (const ref of Array.from(this.pendingFrames.keys())) {
@@ -276,6 +279,7 @@ class ClusterRender extends EventEmitter {
             l.whole = false;
             l.dirty = [];
             l.dirtyBytes = 0;
+            if (l.dirtyAt) { const waited = Date.now() - l.dirtyAt; l.dirtyAt = 0; if (waited > this.maxWait) this.maxWait = waited; }
             if (!this.sock.write(frameMessage(ref, 0, rects, px))) this.blocked = true;
         });
     }
@@ -544,8 +548,19 @@ class ClusterRender extends EventEmitter {
             }
         }
         l.have = true;
+        if (!l.dirtyAt) l.dirtyAt = Date.now();
         this._pump();
         return true;
+    }
+
+    /* The longest, in ms, that changed pixels waited here before the socket took them: of those sent since the
+     * last call and those still waiting (blocked, or not connected). For an app's own delay check. */
+    waited() {
+        let ms = this.maxWait;
+        this.maxWait = 0;
+        const now = Date.now();
+        this.layers.forEach((l) => { if (l.dirtyAt && (l.whole || (l.dirty && l.dirty.length)) && now - l.dirtyAt > ms) ms = now - l.dirtyAt; });
+        return ms;
     }
 
     status() { this._send({ op: 'status' }); }
