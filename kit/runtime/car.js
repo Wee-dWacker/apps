@@ -106,6 +106,17 @@ class GearGuess {
         const i = gears.indexOf(c);
         return i < 0 || i >= 10 ? null : i + 1;
     }
+    /** rpm per km/h in that gear, once learnt from the gearbox's own word (the most seen cluster it named so), else null. */
+    ratio(gear) {
+        let best = null;
+        this.cl.forEach((c) => {
+            if (c.n <= 30) return;
+            const named = Object.keys(c.votes);
+            if (!named.length || Number(named.reduce((a, b) => (c.votes[b] > c.votes[a] ? b : a))) !== gear) return;
+            if (!best || c.n > best.n) best = c;
+        });
+        return best ? best.k : null;
+    }
 }
 
 class Car {
@@ -209,6 +220,9 @@ class Car {
         if (d.gear === undefined && !this.demoActive) { d.gear = this.guessed; d.gearGuessed = true; }
         return d;
     }
+
+    /** rpm per km/h in a gear, learnt while driving (GearGuess.ratio), or null. */
+    gearRatio(gear) { return this.guess.ratio(gear); }
 
     /** fn(data, tMs) per sample; fn.reset() (optional) when the source switches live<->demo. */
     onSample(fn, reset) { this.listeners.push({ fn, reset }); }

@@ -349,6 +349,12 @@ const PRED_AHEAD = 500;          // rpm at most it runs ahead of the last readin
 const PRED_FLOOR = 800;          // never below this (or the reading, if lower); falling revs are not run ahead (0.30.2)
 const PRED_SLOPE = 30;           // rpm per ms it runs on at most (an M4 free-revving is ~15)
 const PRED_MAX = 9500;           // and never past this
+const SHIFT_MS = 220;            // "with gear shifts": the needle goes to the new gear's revs over this long once the gear changes
+const SHIFT_HOLD_MS = 900;       // and follows the readings again after this long at most (or once they are within SHIFT_NEAR)
+const SHIFT_NEAR = 60;           // rpm
+const SHIFT_MIN = 250;           // a shift that changes the revs by less than this, or by more than SHIFT_MOST, is left to the readings
+const SHIFT_MOST = 3500;
+const SHIFT_KMH = 15;            // only above this speed (a slipping torque converter below it)
 const SHIFT_DASH = { cdash: 1, ldash: 1, adash: 1, gdash: 1, rdash: 1, hdash: 1, gibase: 1, giface: 1, ropod: 1 };   // dashes whose u_shift _tachTick sends
 const PULL_LOW = 0.2, PULL_RESET_MS = 4000, PULL_SHOW = 0.3;   // Vetro's peak boost: bar under which a pull ends, ms, bar to show from
 const REV_PEAK_DROP = 0.06, REV_PEAK_HOLD = 400, REV_PEAK_FADE = 1000, REV_PEAK_MIN = 0.45;   // Vetro's lit ladder: its peak mark
@@ -3513,7 +3519,8 @@ class HudApp {
         // "predict": the car sends the revs about 10 times a second; between readings the needle goes on at the rate
         // the last two showed, up to when the next is due, so it keeps up with the engine instead of trailing a
         // reading behind (a short 20 ms filter takes the correction when the revs turn)
-        if (this.setting('tachResponse') === 'predict' && !isNum(test)) {
+        const mode = this.setting('tachResponse');
+        if ((mode === 'predict' || mode === 'shift') && !isNum(test)) {
             const d = this.car.data(), P = this.pred || (this.pred = { mark: null, raw: null, t: 0, slope: 0, gap: PRED_LEAD });
             const mark = ((this.car.counts && this.car.counts.rpm) || 0) + (d.demo ? '|' + raw : '');
             if (mark !== P.mark) {
@@ -3527,7 +3534,11 @@ class HudApp {
             // only rising revs run ahead (0.30.2): falling, the needle follows the readings and never goes past them, so an
             // upshift or a lift-off doesn't drop it below where the revs bottom out (it then bounced back up)
             const ahead = Math.max(0, Math.min(PRED_AHEAD, P.slope * Math.min(now - P.t, P.gap)));
-            const target = Math.min(PRED_MAX, Math.max(Math.min(P.raw, PRED_FLOOR), P.raw + ahead));
+            let target = Math.min(PRED_MAX, Math.max(Math.min(P.raw, PRED_FLOOR), P.raw + ahead));
+            // "shift" (0.34.0): the gearbox names the new gear a moment before the revs move. From then the needle goes to
+            // the revs that gear gives at this speed (car.js gearRatio, learnt in the first minutes of a drive) over
+            // SHIFT_MS, never past the readings' own side of it, and follows the readings again once they get there
+            if (mode === 'shift') target = this._shiftRpm(now, d, target);
             const kp = dt ? 1 - Math.exp(-dt / 20) : 1;
             this.rpmF = isNum(this.rpmF) ? this.rpmF + (target - this.rpmF) * kp : target;
             if (!isNum(this.rpmShown) || Math.abs(this.rpmF - this.rpmShown) >= 40) this.rpmShown = Math.max(0, Math.round(this.rpmF / 50) * 50);
@@ -3538,6 +3549,28 @@ class HudApp {
         const k = tau === 0 ? 1 : 1 - Math.exp(-dt / (isNum(tau) ? tau : 120));
         this.rpmF = isNum(this.rpmF) ? this.rpmF + (raw - this.rpmF) * k : raw;
         if (!isNum(this.rpmShown) || Math.abs(this.rpmF - this.rpmShown) >= 40) this.rpmShown = Math.max(0, Math.round(this.rpmF / 50) * 50);
+    }
+
+    /** The "shift" tach response: "target" (the predicted revs), or the revs on their way to the new gear's while a shift is on. */
+    _shiftRpm(now, d, target) {
+        const S = this.shift || (this.shift = { gear: null, on: false });
+        const g = !d.demo && !d.gearGuessed && isNum(d.gear) && d.gear >= 1 ? d.gear : null;
+        if (g !== S.gear) {
+            const was = S.gear;
+            S.gear = g; S.on = false;
+            const k = g !== null && was !== null && this.car.gearRatio ? this.car.gearRatio(g) : null;
+            if (isNum(k) && isNum(d.speed) && d.speed > SHIFT_KMH && (d.stage === undefined || d.stage === 'D')) {
+                const to = k * d.speed, by = Math.abs(to - target);
+                // an upshift lowers the revs and a downshift raises them: anything else is not a shift to run ahead of
+                if (by >= SHIFT_MIN && by <= SHIFT_MOST && (g > was) === (to < target)) { S.on = true; S.t0 = now; S.from = isNum(this.rpmF) ? this.rpmF : target; S.k = k; S.up = g > was; }
+            }
+        }
+        if (!S.on) return target;
+        const to = Math.min(PRED_MAX, Math.max(PRED_FLOOR, S.k * (isNum(d.speed) ? d.speed : 0)));
+        if (now - S.t0 > SHIFT_HOLD_MS || Math.abs(target - to) <= SHIFT_NEAR || (S.up ? target < to : target > to)) { S.on = false; return target; }
+        const t = Math.min(1, (now - S.t0) / SHIFT_MS), e = t * t * (3 - 2 * t);
+        const at = S.from + (to - S.from) * e;
+        return S.up ? Math.min(at, target) : Math.max(at, target);
     }
 
     _update(x, now, force) {
