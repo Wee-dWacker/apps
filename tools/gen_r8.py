@@ -38,7 +38,7 @@ OWN_IDS = tuple(i + sfx for i in ('gear', 'gear_s', 'gear_m', 'gear_ms', 'speed'
                                                         # small picture's changed rect, not a rect of a big shared sheet
 MAP_FEATHER = 80              # the window's edge fades into the dial over this many px (inward), under the numbers
 MAP_R = 262                   # the map window's radius, to the tick marks (Waze draws its map in this square: hud.js _mapHost)
-ZONES = [6500, 7000]          # amber from 6500 rpm, red from 7000
+ZONES = [6500, 6600]          # R8: the red block starts just before the 7 (the Audi's starts just before its 9)
 # "Leave room for the driver camera" (cameraNotch; visible.CAMERA 760..1160 x 0..110): the tach smaller and lower, clear
 # of the camera at the top and above the bottom strip; everything in it moves with it (a second set, toggled)
 # How small by "vetroCamTach" (Tach size with driver camera; the camera hides more of the dial in some cars, by the
@@ -180,7 +180,7 @@ def build():
         cx, cy, r, sfx = CAM_SIZES[cam] if cam else (CX, CY, R, '')
         sc = r / float(R)
         mr = int(round(MAP_R * sc))
-        widgets.append({'id': 'dash' + sfx, 'type': 'cdash', 'class': 'content', 'z': 1, 'x': 0, 'y': 0, 'w': W, 'h': H,
+        widgets.append({'id': 'dash' + sfx, 'type': 'r8dash', 'class': 'content', 'z': 1, 'x': 0, 'y': 0, 'w': W, 'h': H,
                         'tach': [cx, cy, r, int(round(BAND * sc)), START, SWEEP, THOUSANDS], 'zones': ZONES,
                         'panels': [640, 1280, 120, 660], 'bars': bars, 'lines': lines, 'glow': GLOW, 'car': CAR,
                         # the Waze map (Map tab): a round window in the dial, hosted there (hud.js _mapHost)
@@ -191,11 +191,11 @@ def build():
                     'h': 290, 'conn': 1, 'toggle': PERF})
     # --- rev counter numbers, inside the marks ------------------------------------------------------------------
     tach = []
-    num_r = R - BAND - 64
-    for k in range(THOUSANDS + 1):
+    num_r = R - 72                # the numbers sit in the red block's depth (shaders.js R8DASH: R-118 .. R-3)
+    for k in range(1, THOUSANDS + 1):      # 1..8, no 0 as on the Audi
         a = math.radians(START + SWEEP * k / float(THOUSANDS))
         x, y = CX + num_r * math.cos(a), CY + num_r * math.sin(a)
-        col = 'hot' if k * 1000 >= ZONES[1] else 'fg'
+        col = 'fg'                    # white, over the red block too
         tach.append(text('rpm%d' % k, x - 40, y - 24, 80, 47, str(k), 'a_tach', col))
     # --- the middle: gear, drive mode, speed in the open quarter, the scale's unit ------------------------------
     tach += [

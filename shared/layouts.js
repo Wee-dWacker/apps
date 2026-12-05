@@ -32,6 +32,7 @@ const TYPES = {
     mview: ['path', 'scale', 'dial', 'dialAng', 'line'],
     vdash: ['tach', 'segs'],
     cdash: ['tach'],
+    r8dash: ['tach'],
     ldash: ['arc'],
     gdash: ['tach', 'left', 'right', 'gbox', 'car'],
     rdash: ['tach', 'left', 'right', 'bars', 'fuel', 'car'],
