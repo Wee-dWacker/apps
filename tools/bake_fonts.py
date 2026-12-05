@@ -235,6 +235,22 @@ CLUSTER_FONTS = [
     ('hx_u', 'Saira-Italic[wdth,wght].ttf', 20, LOWER + UPPER + '°/%-', 0, [600, 100]),
     ('hx_uc', 'Saira-Italic[wdth,wght].ttf', 25, LOWER + '/', 0, [600, 105]),   # boost's unit, cyan, larger
 ]
+# R8 (tools/gen_r8.py): the Audi-style cluster's type, Saira Italic extra wide and bold (SIL OFL), the nearest open font to
+# the car's own; a copy per camera size (_c 0.81, _cm 0.755, _cs 0.708) for the dial's big text, as Apex's a_*
+_R8 = 'Saira-Italic[wdth,wght].ttf'
+CLUSTER_FONTS += [
+    ('r8_mode', _R8, 24, UPPER + ' +', 0, [700, 112]),
+    ('r8_lab', _R8, 24, 'x01', 0, [600, 105]),
+    ('r8_speed_m', _R8, 66, DIGITS, 0, [800, 125]),
+]
+for _sfx, _k in (('', 1.0), ('_c', 0.811), ('_cm', 0.755), ('_cs', 0.708)):
+    CLUSTER_FONTS += [
+        ('r8_tach' + _sfx, _R8, int(round(52 * _k)), DIGITS, 0, [800, 125]),
+        ('r8_speed' + _sfx, _R8, int(round(98 * _k)), DIGITS + '-', 0, [800, 125]),
+        ('r8_unit' + _sfx, _R8, int(round(30 * _k)), LOWER + '/', 0, [700, 115]),
+        ('r8_gear' + _sfx, _R8, int(round(64 * _k)), DIGITS + 'PRNDSM-', 0, [800, 125]),
+    ]
+
 FONTS = {'idrive_hud_widgets': HUD_FONTS, 'cluster_themes': CLUSTER_FONTS}
 PAD = 2
 ATLAS_W = 1024

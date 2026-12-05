@@ -2087,7 +2087,6 @@ void main() {
     float r = length(d), R = u_tach.z, B = u_tach.w;
     // the dial: drop shadow, a black face, a thin bezel
     // the shift light's red halo round the dial while it flashes
-    if (r > R) c += vec3(0.9, 0.06, 0.05) * 0.5 * u_shift.y * exp(-(r - R) / 22.0);
     if (u_mapHole.z <= 0.0)   // no drop shadow while the map shows
     c *= 1.0 - 0.85 * (1.0 - smoothstep(R + 6.0, R + (u_bgStyle > 0.5 ? 60.0 : 50.0), length(d - vec2(0.0, 14.0))));
     // the dial's own work only near it (0.29.3, after jsalicru's fork): its face, bezel, glow, sheen, band, marks and needle
@@ -2113,8 +2112,6 @@ void main() {
         float blk = cov(-min(r - inner, outer - r)) * zon;
         float lit = 0.8 + 0.2 * smoothstep(inner, outer, r);
         vec3 rc = vec3(0.82, 0.05, 0.05) * lit;
-        rc = mix(rc, vec3(0.95, 0.1, 0.08), u_shift.x * 0.4 * step(u_shift.y, 0.5));
-        rc = mix(rc, vec3(1.0, 0.2, 0.15), u_shift.y);
         c = put(c, rc, blk);
         c = put(c, vec3(1.0, 0.45, 0.4), blk * cov(abs(r - outer + 1.5) - 1.0) * 0.4);
     }

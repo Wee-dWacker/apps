@@ -45,7 +45,7 @@ ZONES = [6500, 6600]          # R8: the red block starts just before the 7 (the 
 # driver's eye and the screen's depth): large (top y 130, as before), medium (y 166), small (y 196); the foot stays put
 CAM = 'cameraNotch'
 CAM_SIZES = {'large': (960, 388, 258, '_c'), 'medium': (960, 406, 240, '_cm'), 'small': (960, 421, 225, '_cs')}
-CAM_FONTS = ('a_gear', 'a_gear_s', 'a_speed', 'a_unit', 'a_tach')   # the dial's own big text: a copy per size
+CAM_FONTS = ('r8_gear', 'r8_speed', 'r8_unit', 'r8_tach')   # the dial's own big text: a copy per size
 FONT_DIR = 'apps/cluster_themes/hud/fonts/'
 
 
@@ -196,18 +196,19 @@ def build():
         a = math.radians(START + SWEEP * k / float(THOUSANDS))
         x, y = CX + num_r * math.cos(a), CY + num_r * math.sin(a)
         col = 'fg'                    # white, over the red block too
-        tach.append(text('rpm%d' % k, x - 40, y - 24, 80, 47, str(k), 'a_tach', col))
+        tach.append(text('rpm%d' % k, x - 45, y - 20, 90, 40, str(k), 'r8_tach', col))
     # --- the middle: gear, drive mode, speed in the open quarter, the scale's unit ------------------------------
     tach += [
-        # the middle, as the Audi's: the unit, the speed big, the gear under it, the drive mode under that
-        text('speed_u', CX - 60, CY - 104, 120, 37, '{{u:speedLc}}', 'a_unit', 'dim', toggle='!mapUp'),
-        text('speed', CX - 120, CY - 66, 240, 76, '{{speed}}', 'a_speed', 'fg', dx=-8, rate=FAST, toggle='!mapUp'),
-        text('gear', CX - 70, CY + 18, 140, 69, '{{gearnum}}', 'a_gear_m', 'hot', dx=-2, toggle='!mapUp', rate=FAST),
-        text('mode', CX - 120, CY + 96, 240, 24, '{{mode}}', 'v_label', 'accent', toggle='!mapUp'),
-        text('rpm_u2', CX - 60, CY - 138, 120, 30, 'x1000', 'r_label', 'dim', toggle='!mapUp'),
+        # the middle, as the Audi's: x1000, the unit, the speed big, the gear under it, the drive mode under that (Saira
+        # Italic extra wide, the nearest open font to the car's; the heights are the fonts' cells)
+        text('rpm_u2', CX - 60, CY - 136, 120, 21, 'x1000', 'r8_lab', 'dim', toggle='!mapUp'),
+        text('speed_u', CX - 60, CY - 110, 120, 33, '{{u:speedLc}}', 'r8_unit', 'dim', toggle='!mapUp'),
+        text('speed', CX - 120, CY - 67, 240, 74, '{{speed}}', 'r8_speed', 'fg', dx=-6, rate=FAST, toggle='!mapUp'),
+        text('gear', CX - 70, CY + 19, 140, 50, '{{gearnum}}', 'r8_gear', 'fg', dx=-3, toggle='!mapUp', rate=FAST),
+        text('mode', CX - 120, CY + 88, 240, 24, '{{mode}}', 'r8_mode', 'hot', toggle='!mapUp'),
         # with the Waze map in the dial: the speed in the open gap at the bottom
-        text('speed_m', CX - 110, CY + 196, 180, 56, '{{speed}}', 'a_speed_m', 'fg', 'right', dx=-22, rate=FAST, toggle='mapUp'),
-        text('speed_um', CX + 76, CY + 222, 70, 37, '{{u:speedLc}}', 'a_unit', 'fg', 'left', toggle='mapUp'),
+        text('speed_m', CX - 110, CY + 196, 180, 51, '{{speed}}', 'r8_speed_m', 'fg', 'right', dx=-12, rate=FAST, toggle='mapUp'),
+        text('speed_um', CX + 76, CY + 214, 70, 33, '{{u:speedLc}}', 'r8_unit', 'fg', 'left', toggle='mapUp'),
     ]
     widgets += cam_copy(tach)
     # --- left: boost and oil temperature ------------------------------------------------------------------------
